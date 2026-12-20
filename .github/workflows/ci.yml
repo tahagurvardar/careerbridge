@@ -48,6 +48,9 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
       - name: Run ESLint
         run: npm run lint
 
@@ -64,15 +67,24 @@ jobs:
     name: Isolated PostgreSQL integration tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # All branches and PRs share one isolated Neon test database. Serialize
-    # integration jobs so concurrent `prisma migrate deploy` runs cannot
-    # collide on the database advisory lock (P1002). Never cancel a running
-    # migration; queued runs wait instead.
-    concurrency:
-      group: careerbridge-isolated-test-database
-      cancel-in-progress: false
+    # Each run gets its own disposable PostgreSQL service container. No
+    # external database, GitHub secret, or shared Neon project is involved.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: careerbridge_test
+          POSTGRES_PASSWORD: careerbridge_test
+          POSTGRES_DB: careerbridge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U careerbridge_test -d careerbridge_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+      TEST_DATABASE_URL: postgresql://careerbridge_test:careerbridge_test@localhost:5432/careerbridge_test?sslmode=disable
       # Synthetic CI-only Auth values (never production credentials). The
       # integration suites require these to construct the Better Auth server.
       APP_BASE_URL: https://ci.example.test
@@ -88,31 +100,34 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
-      - name: Require the isolated test database secret
-        shell: bash
-        run: |
-          if [ -z "$TEST_DATABASE_URL" ]; then
-            echo "::error::TEST_DATABASE_URL is not configured. Integration tests did not run."
-            exit 1
-          fi
-
       - name: Install locked dependencies
         run: npm ci
 
       - name: Generate Prisma Client
         run: npx prisma generate
 
-      - name: Validate Prisma schema against the test connection
+      - name: Verify the migration target is the synthetic test database
         env:
-          DIRECT_URL: ${{ secrets.TEST_DATABASE_URL }}
+          DIRECT_URL: ${{ env.TEST_DATABASE_URL }}
+        run: node --import tsx scripts/synthetic-test-database.ts
+
+      - name: Validate Prisma schema against the synthetic test connection
+        env:
+          DIRECT_URL: ${{ env.TEST_DATABASE_URL }}
         run: npx prisma validate
 
-      - name: Apply migrations to the isolated test database
+      - name: Apply migrations to the synthetic test database
         env:
-          DIRECT_URL: ${{ secrets.TEST_DATABASE_URL }}
+          DIRECT_URL: ${{ env.TEST_DATABASE_URL }}
         run: npx prisma migrate deploy
 
       - name: Run isolated integration tests
         env:
           RUN_DATABASE_INTEGRATION_TESTS: "true"
-        run: npm run test:integration
+        run: >-
+          npm run test:integration --
+          --reporter=json
+          --outputFile=${{ runner.temp }}/integration-results.json
+
+      - name: Verify every integration test ran without skips
+        run: node scripts/assert-integration-results.mjs "${{ runner.temp }}/integration-results.json"

@@ -17,43 +17,74 @@ function integrationJob(ci: string) {
 }
 
 describe("deployment workflow contracts", () => {
-  it("keeps CI triggers, permissions, cancellation, and test isolation explicit", () => {
+  it("keeps CI triggers, permissions, cancellation, and audit gates explicit", () => {
     const ci = workflow("ci.yml");
     expect(ci).toContain("pull_request:");
     expect(ci).toContain("branches:\n      - main");
     expect(ci).toContain("contents: read");
     expect(ci).toContain("cancel-in-progress: true");
-    expect(ci).toContain("TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}");
+    expect(ci).toContain("npm audit --audit-level=high");
     expect(ci).toContain('RUN_DATABASE_INTEGRATION_TESTS: "true"');
     expect(ci).not.toMatch(/^\s+DATABASE_URL:.*TEST_DATABASE_URL/m);
   });
 
-  it("serializes integration jobs that share the isolated test database", () => {
-    const integration = integrationJob(workflow("ci.yml"));
-
-    expect(integration).toContain(
-      "concurrency:\n      group: careerbridge-isolated-test-database\n      cancel-in-progress: false",
-    );
-  });
-
-  it("sources the isolated test database only from the GitHub secret", () => {
+  it("never depends on an external test database or GitHub test database secret", () => {
     const ci = workflow("ci.yml");
     const integration = integrationJob(ci);
 
+    expect(ci).not.toContain("secrets.TEST_DATABASE_URL");
+    expect(integration).not.toMatch(/neon\.tech|neondb/i);
     expect(integration).toContain(
-      "TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}",
+      "TEST_DATABASE_URL: postgresql://careerbridge_test:careerbridge_test@localhost:5432/careerbridge_test?sslmode=disable",
     );
-    // Every TEST_DATABASE_URL assignment in the workflow must come from the
-    // secret; no inline or derived connection strings.
+    // Every TEST_DATABASE_URL assignment must be the inline synthetic local
+    // service-container URL; no secret or remote host is allowed.
     const assignments = ci.match(/^\s*TEST_DATABASE_URL:.*$/gm) ?? [];
-    expect(assignments.length).toBeGreaterThan(0);
-    for (const assignment of assignments) {
-      expect(assignment.trim()).toBe(
-        "TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}",
-      );
-    }
+    expect(assignments.length).toBe(1);
     // The isolated test database must never be exposed as DATABASE_URL.
     expect(integration).not.toMatch(/^\s+DATABASE_URL:/m);
+  });
+
+  it("runs a temporary PostgreSQL service container with a health check", () => {
+    const integration = integrationJob(workflow("ci.yml"));
+
+    expect(integration).toContain("services:\n      postgres:");
+    expect(integration).toContain("image: postgres:16-alpine");
+    expect(integration).toContain("POSTGRES_DB: careerbridge_test");
+    expect(integration).toContain("ports:\n          - 5432:5432");
+    expect(integration).toContain(
+      '--health-cmd "pg_isready -U careerbridge_test -d careerbridge_test"',
+    );
+    expect(integration).toContain("--health-interval 5s");
+    expect(integration).toContain("--health-retries 10");
+  });
+
+  it("guards migrations so only the synthetic local test database is migrated", () => {
+    const integration = integrationJob(workflow("ci.yml"));
+    const guard = integration.indexOf(
+      "node --import tsx scripts/synthetic-test-database.ts",
+    );
+    const migrate = integration.indexOf("npx prisma migrate deploy");
+
+    expect(guard).toBeGreaterThan(-1);
+    expect(migrate).toBeGreaterThan(guard);
+    expect(integration).toContain("DIRECT_URL: ${{ env.TEST_DATABASE_URL }}");
+    expect(integration).not.toMatch(/^\s+run:.*migrate deploy.*--force/m);
+  });
+
+  it("prevents the integration suite from silently skipping", () => {
+    const ci = workflow("ci.yml");
+    const integration = integrationJob(ci);
+
+    expect(integration).toContain('RUN_DATABASE_INTEGRATION_TESTS: "true"');
+    expect(integration).toContain(
+      "--outputFile=${{ runner.temp }}/integration-results.json",
+    );
+    expect(integration).toContain(
+      'node scripts/assert-integration-results.mjs "${{ runner.temp }}/integration-results.json"',
+    );
+    expect(integration).not.toContain("continue-on-error: true");
+    expect(integration).not.toContain("|| true");
   });
 
   it("provides synthetic CI-only auth values to the integration job", () => {

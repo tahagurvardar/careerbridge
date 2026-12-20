@@ -161,7 +161,7 @@ careerbridge/
 
 ### Prerequisites
 
-- Node.js 20.9+; Node 22.23.1 is pinned in `.nvmrc`
+- Node.js 20.19+, 22.12+, or 24+ (Prisma 7.10 compatibility range); Node 22.23.1 is pinned in `.nvmrc`
 - npm
 - A dedicated development PostgreSQL database, isolated from production and tests
 
@@ -217,6 +217,7 @@ It is development-only and refuses known production environments.
 | Command                                      | Purpose                                        | Production data                   |
 | -------------------------------------------- | ---------------------------------------------- | --------------------------------- |
 | `npm test`                                   | Database-free unit tests                       | Never                             |
+| `npm run test:integration:local`             | Disposable Docker PostgreSQL integration suite | Never                             |
 | `npm run test:integration`                   | Explicit isolated PostgreSQL integration tests | Never                             |
 | `npm run lint`                               | ESLint                                         | Never                             |
 | `npm run typecheck`                          | Next.js type generation and TypeScript         | Never                             |
@@ -224,10 +225,25 @@ It is development-only and refuses known production environments.
 | `npm run build`                              | Production build                               | Build-safe through lazy providers |
 | `npm run smoke:production -- <https-origin>` | Read-only public checks                        | Read-only                         |
 
-CI runs Prisma generation/validation, unit tests, lint, typecheck, formatting, and
-build. Its serialized integration job requires `TEST_DATABASE_URL`, migrates only
-that isolated database, and then runs integration tests. There is no authenticated
-browser E2E suite or coverage threshold.
+`npm run test:integration:local` starts the loopback-only PostgreSQL service from
+`compose.yaml` on a temporary filesystem, applies migrations to the synthetic
+`careerbridge_test` database, runs every integration file, verifies that none were
+skipped, and removes the container. Each run uses a unique Compose project name,
+auto-selects a free loopback port unless `CAREERBRIDGE_TEST_DB_PORT` is set, and
+passes only synthetic test configuration to child processes instead of inheriting
+application, auth, email, storage, or deployment variables. Failed runs still remove
+only their own container, volume, and network. `npm run test:integration` is the lower-level
+command: it requires `RUN_DATABASE_INTEGRATION_TESTS=true` and a loopback
+`TEST_DATABASE_URL` whose database name ends in `_test`, and it fails loudly
+instead of silently skipping when either is absent. Migration helpers refuse any
+non-loopback host or non-`_test` database name.
+
+CI runs Prisma generation/validation, unit tests, dependency audit, lint, typecheck,
+formatting, and build. Its integration job provisions a temporary PostgreSQL service
+container with a health check, verifies the migration target is synthetic before
+applying migrations, runs the integration suite, and asserts that all integration
+files executed with zero skipped tests. There is no authenticated browser E2E suite
+or coverage threshold.
 
 ## Production deployment
 
