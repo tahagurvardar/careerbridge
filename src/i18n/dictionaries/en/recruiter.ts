@@ -520,6 +520,8 @@ export const recruiter = {
       pipelineDescription: "Applicant pipeline for one of your jobs.",
     },
     list: {
+      limitNote:
+        "Showing the newest {count} jobs. Use the filters to narrow the list.",
       title: "Your jobs",
       description:
         "Every job across companies you own. Drafts stay private until you publish a complete job.",

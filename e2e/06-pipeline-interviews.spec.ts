@@ -78,8 +78,11 @@ test("recruiter reviews the application, its CV and manages private notes", asyn
   await expect(
     page.getByText("Frontend engineer building accessible products").first(),
   ).toBeVisible();
+  // Two tabs submitted at once (spec 05); either cover letter may have won.
   await expect(
-    page.getByText("I build accessible, well-tested interfaces."),
+    page.getByText(
+      /I build accessible, well-tested interfaces.|Concurrent submission/,
+    ),
   ).toBeVisible();
   await shot(page, "recruiter-application-review");
 

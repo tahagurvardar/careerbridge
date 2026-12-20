@@ -13,8 +13,12 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { publicCompanySearchSchema } from "@/features/recruiter-company/schemas";
-import { getPublishedCompanies } from "@/features/recruiter-company/server/data";
-import { formatCount } from "@/i18n/formatter";
+import {
+  getPublishedCompanies,
+  PUBLIC_COMPANY_LIST_LIMIT,
+} from "@/features/recruiter-company/server/data";
+import { formatCount, formatInteger } from "@/i18n/formatter";
+import { formatMessage } from "@/i18n/translate";
 import { localizeInternalPath } from "@/i18n/paths";
 import { getDictionary, resolvePageLocale } from "@/i18n/server";
 import { buildLocaleAlternates } from "@/i18n/seo";
@@ -143,6 +147,14 @@ export default async function CompaniesPage({
             </Button>
           ) : null}
         </div>
+
+        {companies.length >= PUBLIC_COMPANY_LIST_LIMIT ? (
+          <p className="text-muted-foreground mt-2 text-sm">
+            {formatMessage(t.limitNote, {
+              count: formatInteger(locale, PUBLIC_COMPANY_LIST_LIMIT),
+            })}
+          </p>
+        ) : null}
 
         {companies.length ? (
           <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">

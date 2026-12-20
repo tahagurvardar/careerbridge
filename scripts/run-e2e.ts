@@ -24,6 +24,7 @@ import { startFakeS3 } from "../e2e/support/fake-s3.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const skipBuild = argv.includes("--skip-build");
+const perf = argv.includes("--perf");
 const playwrightArgs = argv.filter(
   (argument) =>
     !["--skip-build", "--hold", "--keep-artifacts"].includes(argument),
@@ -97,6 +98,7 @@ async function main(): Promise<number> {
     emptyDotenv,
     "-f",
     path.join(root, "compose.yaml"),
+    ...(perf ? ["-f", path.join(root, "compose.perf.yaml")] : []),
   ];
   const workDir = mkdtempSync(path.join(os.tmpdir(), "careerbridge-e2e-"));
   const mailDir = path.join(workDir, "mail");
@@ -286,7 +288,14 @@ async function main(): Promise<number> {
     const code = await new Promise<number>((resolve, reject) => {
       const child = spawn(
         process.execPath,
-        [playwrightCli, "test", ...playwrightArgs],
+        perf
+          ? [
+              "--import",
+              "tsx",
+              path.join(root, "scripts", "perf-measure.ts"),
+              ...playwrightArgs,
+            ]
+          : [playwrightCli, "test", ...playwrightArgs],
         {
           cwd: root,
           stdio: "inherit",

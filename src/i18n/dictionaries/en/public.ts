@@ -211,6 +211,8 @@ export const publicPages = {
     cancel: "Cancel",
   },
   companies: {
+    limitNote:
+      "Showing the first {count} companies alphabetically. Search or filter to find others.",
     introEyebrow: "Company discovery",
     introTitle: "Learn how teams work before you apply.",
     introDescription:

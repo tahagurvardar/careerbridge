@@ -30,6 +30,9 @@ export async function newSession(
 ): Promise<Session> {
   ipCounter += 1;
   const context = await browser.newContext({
+    // Explicit so the same helper works in plain scripts (scripts/perf-measure.ts).
+    baseURL: process.env.E2E_BASE_URL,
+    ignoreHTTPSErrors: true,
     ...(options.viewport ? { viewport: options.viewport } : {}),
     extraHTTPHeaders: {
       "x-forwarded-for": `198.51.${ipBase}.${(ipCounter % 250) + 1}`,

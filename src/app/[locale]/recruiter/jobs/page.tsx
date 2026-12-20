@@ -24,6 +24,7 @@ import {
 import {
   getOwnedCompaniesForRecruiter,
   getRecruiterJobs,
+  RECRUITER_JOB_LIST_LIMIT,
   getRecruiterJobStatusCounts,
 } from "@/features/jobs/server/data";
 import { getDictionary, resolvePageLocale } from "@/i18n/server";
@@ -199,6 +200,14 @@ export default async function RecruiterJobsPage({
                 )}
           </p>
         </div>
+
+        {jobs.length >= RECRUITER_JOB_LIST_LIMIT ? (
+          <p className="text-muted-foreground mt-2 text-sm">
+            {formatMessage(t.limitNote, {
+              count: formatInteger(locale, RECRUITER_JOB_LIST_LIMIT),
+            })}
+          </p>
+        ) : null}
 
         {jobs.length ? (
           <ul className="mt-4 grid gap-4">

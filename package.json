@@ -23,6 +23,7 @@
     "test:integration": "vitest run --config vitest.integration.config.mts --reporter=verbose",
     "test:integration:local": "node --import tsx scripts/run-local-integration-tests.ts",
     "test:e2e": "node --import tsx scripts/run-e2e.ts",
+    "perf:measure": "node --import tsx scripts/run-e2e.ts --perf",
     "admin:bootstrap": "node --conditions=react-server --import tsx scripts/bootstrap-admin.ts",
     "postinstall": "prisma generate",
     "prisma:generate": "prisma generate",

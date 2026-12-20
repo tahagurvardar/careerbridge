@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated Playwright output (HTML report bundles the trace viewer).
+    "e2e-report/**",
+    "test-results/**",
   ]),
 ]);
 

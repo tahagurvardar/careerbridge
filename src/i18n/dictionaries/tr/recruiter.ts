@@ -215,6 +215,8 @@ export const recruiter: RecruiterDictionary = {
       pipelineDescription: "İş ilanlarınızdan birinin aday süreci.",
     },
     list: {
+      limitNote:
+        "En yeni {count} ilan gösteriliyor. Listeyi daraltmak için filtreleri kullanın.",
       title: "İş ilanlarınız",
       description:
         "Sahibi olduğunuz şirketlerdeki tüm iş ilanları. Tamamlanmış bir ilanı yayınlayana kadar taslaklar özel kalır.",

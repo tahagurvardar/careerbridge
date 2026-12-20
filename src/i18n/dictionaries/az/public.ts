@@ -174,6 +174,8 @@ export const publicPages: PublicDictionary = {
     applyNow: "İndi müraciət et",
   },
   companies: {
+    limitNote:
+      "Əlifba sırası ilə ilk {count} şirkət göstərilir. Digərlərini tapmaq üçün axtarın və ya filtrləyin.",
     introEyebrow: "Şirkət kəşfi",
     introTitle: "Müraciət etməzdən əvvəl komandaların necə işlədiyini öyrənin.",
     introDescription:

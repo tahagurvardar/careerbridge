@@ -1,0 +1,10 @@
+# Override used only by `npm run perf:measure`: enables pg_stat_statements on
+# the disposable PostgreSQL so exact per-page statement counts can be read.
+services:
+  postgres:
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all

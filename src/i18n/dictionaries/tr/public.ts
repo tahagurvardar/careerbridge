@@ -173,6 +173,8 @@ export const publicPages: PublicDictionary = {
     applyNow: "Şimdi başvur",
   },
   companies: {
+    limitNote:
+      "Alfabetik olarak ilk {count} şirket gösteriliyor. Diğerlerini bulmak için arayın veya filtreleyin.",
     introEyebrow: "Şirket keşfi",
     introTitle: "Başvurmadan önce ekiplerin nasıl çalıştığını öğrenin.",
     introDescription:

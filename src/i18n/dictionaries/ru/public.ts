@@ -175,6 +175,8 @@ export const publicPages: PublicDictionary = {
     applyNow: "Откликнуться",
   },
   companies: {
+    limitNote:
+      "Показаны первые {count} компаний по алфавиту. Используйте поиск или фильтры, чтобы найти остальные.",
     introEyebrow: "Поиск компаний",
     introTitle: "Узнайте, как работают команды, прежде чем откликаться.",
     introDescription:

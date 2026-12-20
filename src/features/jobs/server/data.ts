@@ -44,6 +44,9 @@ export function getOwnedCompaniesForRecruiter(
   });
 }
 
+/** Upper bound on rows rendered by the recruiter job list. */
+export const RECRUITER_JOB_LIST_LIMIT = 100;
+
 export function getRecruiterJobs(
   prisma: PrismaClient,
   userId: string,
@@ -79,6 +82,7 @@ export function getRecruiterJobs(
       _count: { select: { skills: true, applications: true } },
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: RECRUITER_JOB_LIST_LIMIT,
   });
 }
 

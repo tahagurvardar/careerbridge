@@ -64,6 +64,9 @@ export function getOwnedCompany(
   });
 }
 
+/** Upper bound on companies rendered by the public directory page. */
+export const PUBLIC_COMPANY_LIST_LIMIT = 60;
+
 export function getPublishedCompanies(
   prisma: PrismaClient,
   search: PublicCompanySearch,
@@ -93,6 +96,7 @@ export function getPublishedCompanies(
     },
     select: publicCompanySelect,
     orderBy: [{ name: "asc" }, { id: "asc" }],
+    take: PUBLIC_COMPANY_LIST_LIMIT,
   });
 }
 
