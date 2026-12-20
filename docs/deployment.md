@@ -222,3 +222,17 @@ See `docs/operations-runbook.md` for the operator decision tree and incident che
 ## External setup status
 
 Repository implementation is complete for this phase. Vercel authentication/linking, project/domain creation, dedicated Neon production provisioning, production S3 credentials, Resend verification/key, GitHub secrets/Environment approval, Cron activation, real email, production migration, deployment, and production smoke/manual QA remain external user configuration and are not verified.
+
+## Email verification enforcement rollout
+
+Enforcement is off by default (`AUTH_REQUIRE_EMAIL_VERIFICATION` unset). Existing accounts are never affected by a deploy. Do not enable it until real email delivery has been verified end to end.
+
+1. Configure `EMAIL_DELIVERY_DRIVER=resend`, `EMAIL_RESEND_API_KEY`, `EMAIL_FROM_ADDRESS` and `EMAIL_APP_BASE_URL`, then confirm a verification and a password-reset email reach a mailbox you own.
+2. Run the read-only preflight against the target database: `npm run ops:email-verification:preview`. It prints aggregate counts only (active, verified, unverified).
+3. Enable the flag in a Preview deployment first. The application refuses to start enforcement in any deployed environment unless the Resend driver, API key and sender are configured.
+4. Enable it in production. An unverified account that signs in with the correct password is refused with a "verify your email" message and automatically receives a fresh link; after verifying it signs in normally. Verified accounts are unaffected.
+5. Rollback: unset the flag. No data changes are needed.
+
+While enforced, registering an address that already has an account returns the same response as a new registration (no session, no error), which removes the registration enumeration signal. The resend form on `/[locale]/email-verified` re-issues links and is rate limited (5 per 15 minutes per client IP).
+
+The auth rate limiter keys on the client IP taken from `x-forwarded-for`. Production must sit behind a proxy that overwrites that header (Vercel does); this has not been verified for the real deployment.

@@ -12,6 +12,9 @@ export default function robots(): MetadataRoute.Robots {
     `/${locale}/settings/`,
     `/${locale}/login`,
     `/${locale}/register`,
+    `/${locale}/forgot-password`,
+    `/${locale}/reset-password`,
+    `/${locale}/email-verified`,
   ]);
 
   return {

@@ -97,4 +97,18 @@ export const email = {
     saved: "Email settings saved.",
     saveFailed: "We could not save your email settings. Please try again.",
   },
+  account: {
+    verifyEmail: {
+      subject: "Verify your CareerBridge email",
+      message:
+        "Confirm this email address for your CareerBridge account. The link expires in one hour.",
+      cta: "Verify email",
+    },
+    resetPassword: {
+      subject: "Reset your CareerBridge password",
+      message:
+        "We received a request to reset your password. The link works once and expires in 30 minutes. If you did not ask for this, ignore this email.",
+      cta: "Reset password",
+    },
+  },
 };

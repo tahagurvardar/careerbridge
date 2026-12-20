@@ -44,7 +44,7 @@ export const auth: AuthDictionary = {
     recruiterPoint3: "Aday inceleme",
     stepCreate: "2. Hesabınızı oluşturun",
     stepCreateDescription:
-      "Erişebildiğiniz bir e-posta kullanın. E-posta doğrulaması sonraki bir aşamada eklenecek; burada böyle bir iddia yoktur.",
+      "Erişebildiğiniz bir e-posta kullanın. Doğrulamak için bir bağlantı göndereceğiz.",
     reviewTitle: "Lütfen kaydınızı gözden geçirin",
     openingDashboard: "Paneliniz açılıyor…",
     fullNameLabel: "Ad soyad",
@@ -77,5 +77,68 @@ export const auth: AuthDictionary = {
     registrationFailedRetry:
       "Hesabınızı oluşturamadık. Lütfen kısa süre sonra tekrar deneyin.",
     signInFailed: "Giriş yapılamadı. Lütfen kısa süre sonra tekrar deneyin.",
+  },
+  recovery: {
+    forgotLink: "Şifrenizi mi unuttunuz?",
+    resetDoneNotice: "Şifreniz değiştirildi. Yeni şifrenizle giriş yapın.",
+    forgot: {
+      badge: "Hesap kurtarma",
+      title: "Şifrenizi sıfırlayın.",
+      description:
+        "Hesabınızın e-postasını girin. Hesap varsa, kısa süre geçerli ve tek kullanımlık bir bağlantı göndeririz.",
+      cardTitle: "Şifremi unuttum",
+      cardDescription:
+        "Hesap mevcutsa sıfırlama yönergelerini e-posta ile göndeririz.",
+      emailLabel: "E-posta adresi",
+      emailPlaceholder: "ornek@eposta.com",
+      submit: "Sıfırlama bağlantısı gönder",
+      submitting: "Gönderiliyor…",
+      backToSignIn: "Girişe dön",
+      sentMessage:
+        "Bu e-posta için bir hesap varsa sıfırlama bağlantısı gönderildi. Bağlantı 30 dakika geçerlidir ve yalnızca bir kez çalışır.",
+      fallbackError: "İstek işlenemedi. Lütfen kısa süre sonra tekrar deneyin.",
+    },
+    reset: {
+      badge: "Hesap kurtarma",
+      title: "Yeni bir şifre seçin.",
+      description:
+        "Uzun ve benzersiz bir şifre kullanın. Sıfırlama tüm cihazlardaki oturumlarınızı kapatır.",
+      cardTitle: "Yeni şifre",
+      cardDescription: "Yeni şifrenizi girin ve doğrulayın.",
+      passwordLabel: "Yeni şifre",
+      confirmPasswordLabel: "Yeni şifreyi doğrulayın",
+      submit: "Şifreyi değiştir",
+      submitting: "Değiştiriliyor…",
+      invalidTitle: "Bu sıfırlama bağlantısı geçerli değil.",
+      invalidMessage:
+        "Bağlantı geçersiz, süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı isteyin.",
+      requestNew: "Yeni bağlantı iste",
+      fallbackError:
+        "Şifre değiştirilemedi. Bağlantının süresi dolmuş olabilir.",
+    },
+    verified: {
+      resend: {
+        emailLabel: "E-posta adresi",
+        submit: "Yeni bağlantı gönder",
+        submitting: "Gönderiliyor…",
+        sent: "Adres doğrulanmamış bir hesaba aitse yeni doğrulama bağlantısı gönderildi.",
+        fallbackError:
+          "Bağlantı gönderilemedi. Lütfen kısa süre sonra tekrar deneyin.",
+      },
+      badge: "E-posta doğrulama",
+      successTitle: "E-posta doğrulandı.",
+      successMessage: "Teşekkürler. E-posta adresiniz artık doğrulandı.",
+      failureTitle: "Doğrulama bağlantısı geçerli değil.",
+      failureMessage:
+        "Doğrulama bağlantısı geçersiz veya süresi dolmuş. Yeni bağlantı istemek için giriş yapın.",
+      signIn: "Girişe git",
+    },
+    serverMessages: {
+      checkInbox:
+        "Adresinizi doğrulamak için e-postanızı kontrol edin, ardından giriş yapın.",
+      verificationRequired:
+        "Önce e-postanızı doğrulayın. Bağlantı yoksa yeni bir tane gönderdik.",
+      tooManyAttempts: "Çok fazla deneme. Lütfen bekleyip tekrar deneyin.",
+    },
   },
 };

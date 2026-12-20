@@ -6,7 +6,12 @@ import { cookies, headers } from "next/headers";
 import { getAuth } from "@/lib/auth";
 import { resolveAuthRuntimeConfiguration } from "@/lib/env/server";
 
-type AuthEndpointPath = "/sign-in/email" | "/sign-up/email";
+type AuthEndpointPath =
+  | "/sign-in/email"
+  | "/sign-up/email"
+  | "/request-password-reset"
+  | "/reset-password"
+  | "/send-verification-email";
 
 export class AuthRequestError extends Error {
   readonly code?: string;
@@ -68,7 +73,13 @@ export async function executeAuthRequest<T>(
     origin: base.origin,
   });
 
-  for (const name of ["cookie", "user-agent", "x-forwarded-for", "x-real-ip"]) {
+  for (const name of [
+    "cookie",
+    "user-agent",
+    "x-forwarded-for",
+    "x-real-ip",
+    "x-cb-locale",
+  ]) {
     const value = incomingHeaders.get(name);
     if (value) requestHeaders.set(name, value);
   }

@@ -42,7 +42,7 @@ export const auth = {
     recruiterPoint3: "Applicant review",
     stepCreate: "2. Create your account",
     stepCreateDescription:
-      "Use an email you can access. Email verification will be added in a later phase and is not claimed here.",
+      "Use an email you can access. We will send a verification link to confirm it.",
     reviewTitle: "Please review your registration",
     openingDashboard: "Opening your dashboard…",
     fullNameLabel: "Full name",
@@ -74,5 +74,68 @@ export const auth = {
     registrationFailedRetry:
       "We could not create your account. Please try again shortly.",
     signInFailed: "We could not sign you in. Please try again shortly.",
+  },
+  recovery: {
+    forgotLink: "Forgot your password?",
+    resetDoneNotice:
+      "Your password was changed. Sign in with the new password.",
+    forgot: {
+      badge: "Account recovery",
+      title: "Reset your password.",
+      description:
+        "Enter your account email. If an account exists, we will email a single-use link that expires shortly.",
+      cardTitle: "Forgot password",
+      cardDescription:
+        "We will email reset instructions if the account exists.",
+      emailLabel: "Email address",
+      emailPlaceholder: "you@example.com",
+      submit: "Send reset link",
+      submitting: "Sending…",
+      backToSignIn: "Back to sign in",
+      sentMessage:
+        "If an account exists for that email, a reset link has been sent. The link expires in 30 minutes and works once.",
+      fallbackError:
+        "We could not process the request. Please try again shortly.",
+    },
+    reset: {
+      badge: "Account recovery",
+      title: "Choose a new password.",
+      description:
+        "Use a long, unique password. Resetting signs you out of every device.",
+      cardTitle: "New password",
+      cardDescription: "Enter and confirm your new password.",
+      passwordLabel: "New password",
+      confirmPasswordLabel: "Confirm new password",
+      submit: "Change password",
+      submitting: "Changing…",
+      invalidTitle: "This reset link is not valid.",
+      invalidMessage:
+        "The link is invalid, expired, or already used. Request a new one.",
+      requestNew: "Request a new link",
+      fallbackError:
+        "We could not change the password. The link may have expired.",
+    },
+    verified: {
+      resend: {
+        emailLabel: "Email address",
+        submit: "Send a new link",
+        submitting: "Sending…",
+        sent: "If the address belongs to an unverified account, a new verification link has been sent.",
+        fallbackError: "We could not send the link. Please try again shortly.",
+      },
+      badge: "Email verification",
+      successTitle: "Email verified.",
+      successMessage: "Thank you. Your email address is now verified.",
+      failureTitle: "Verification link not valid.",
+      failureMessage:
+        "The verification link is invalid or expired. Sign in to request a new one.",
+      signIn: "Go to sign in",
+    },
+    serverMessages: {
+      checkInbox: "Check your email to verify your address, then sign in.",
+      verificationRequired:
+        "Verify your email first. If the link is missing, we have sent a new one.",
+      tooManyAttempts: "Too many attempts. Please wait and try again.",
+    },
   },
 };

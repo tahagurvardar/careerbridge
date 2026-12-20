@@ -23,10 +23,14 @@ import type { AuthDictionary, ValidationDictionary } from "@/i18n/dictionary";
 
 export function SignInForm({
   callbackPath,
+  notice,
+  forgotPasswordLabel,
   t,
   validation,
 }: {
   callbackPath?: string;
+  notice?: string;
+  forgotPasswordLabel: string;
   t: AuthDictionary["login"];
   validation: ValidationDictionary;
 }) {
@@ -79,6 +83,15 @@ export function SignInForm({
       <CardContent>
         <form onSubmit={onSubmit} noValidate className="space-y-5">
           <input type="hidden" {...register("callbackPath")} />
+
+          {notice && (
+            <div
+              role="status"
+              className="border-primary/30 bg-primary/5 rounded-lg border p-3 text-sm"
+            >
+              {notice}
+            </div>
+          )}
 
           {serverMessage && (
             <div
@@ -153,6 +166,15 @@ export function SignInForm({
               </p>
             )}
           </div>
+
+          <p className="text-right text-sm">
+            <LocaleLink
+              href="/forgot-password"
+              className="text-muted-foreground hover:text-foreground rounded-sm underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+            >
+              {forgotPasswordLabel}
+            </LocaleLink>
+          </p>
 
           <Button
             type="submit"

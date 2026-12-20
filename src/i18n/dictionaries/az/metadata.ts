@@ -44,4 +44,16 @@ export const metadata: MetadataDictionary = {
     title: "Bildiriş ayarları",
     description: "Əməliyyat e-poçtu göndərmə seçimlərini idarə edin.",
   },
+  forgotPassword: {
+    title: "Şifrəni unutdum",
+    description: "CareerBridge şifrə sıfırlama keçidi sorğulayın.",
+  },
+  resetPassword: {
+    title: "Şifrəni sıfırla",
+    description: "Yeni CareerBridge şifrəsi seçin.",
+  },
+  emailVerified: {
+    title: "E-poçt doğrulaması",
+    description: "CareerBridge e-poçt doğrulamanızın nəticəsi.",
+  },
 };

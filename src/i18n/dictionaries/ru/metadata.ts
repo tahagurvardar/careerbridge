@@ -44,4 +44,16 @@ export const metadata: MetadataDictionary = {
     title: "Настройки уведомлений",
     description: "Управляйте настройками отправки транзакционной почты.",
   },
+  forgotPassword: {
+    title: "Забыли пароль",
+    description: "Запросите ссылку для сброса пароля CareerBridge.",
+  },
+  resetPassword: {
+    title: "Сброс пароля",
+    description: "Выберите новый пароль CareerBridge.",
+  },
+  emailVerified: {
+    title: "Подтверждение почты",
+    description: "Результат подтверждения почты CareerBridge.",
+  },
 };

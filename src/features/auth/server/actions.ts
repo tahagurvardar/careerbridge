@@ -11,7 +11,9 @@ import {
   platformRoleSchema,
 } from "@/features/auth/roles";
 import {
+  createForgotPasswordSchema,
   createRegistrationSchema,
+  createResetPasswordSchema,
   createSignInSchema,
 } from "@/features/auth/schemas";
 import {
@@ -25,6 +27,7 @@ import { getLocaleCookieOptions, LOCALE_COOKIE_NAME } from "@/i18n/cookie";
 import { canonicalizeInternalPath, localizeInternalPath } from "@/i18n/paths";
 import { getRequestDictionary } from "@/i18n/server";
 import { getAuth } from "@/lib/auth";
+import { resolveEmailVerificationEnforcement } from "@/lib/env/server";
 import { getPrismaClient } from "@/lib/prisma";
 
 type FieldErrors = Record<string, string | undefined>;
@@ -78,6 +81,25 @@ export async function registerUserAction(
   const { role, fullName, email, password } = parsed.data;
 
   try {
+    if (resolveEmailVerificationEnforcement()) {
+      // Enforced mode: Better Auth answers a duplicate address exactly like a
+      // new one (no session, synthetic user), so nothing here may depend on
+      // the result or write to an account looked up by email.
+      await executeAuthRequest("/sign-up/email", {
+        name: fullName,
+        email,
+        password,
+        role,
+      });
+      const cookieStore = await cookies();
+      cookieStore.set(LOCALE_COOKIE_NAME, locale, getLocaleCookieOptions());
+      return {
+        success: true,
+        redirectTo: localizeInternalPath("/login", locale),
+        message: dictionary.auth.recovery.serverMessages.checkInbox,
+      };
+    }
+
     const result = await executeAuthRequest<{ user: { role: unknown } }>(
       "/sign-up/email",
       {
@@ -245,6 +267,19 @@ export async function signInUserAction(
       };
     }
 
+    if (
+      statusCode === 403 &&
+      error instanceof AuthRequestError &&
+      error.code === "EMAIL_NOT_VERIFIED"
+    ) {
+      // Only reachable after the correct password; Better Auth has already
+      // mailed a fresh verification link.
+      return {
+        success: false,
+        message: dictionary.auth.recovery.serverMessages.verificationRequired,
+      };
+    }
+
     if (statusCode && [400, 401, 403, 422].includes(statusCode)) {
       return {
         success: false,
@@ -261,6 +296,168 @@ export async function signInUserAction(
       message: messages.signInFailed,
     };
   }
+}
+
+/**
+ * Starts a password reset. The outcome never depends on whether the address
+ * belongs to an account: valid input always yields the same success message,
+ * and the email (if any) is sent after the response.
+ */
+export async function requestPasswordResetAction(
+  input: unknown,
+): Promise<AuthActionResult> {
+  await requireGuest();
+
+  const { locale, dictionary } = await getRequestDictionary();
+  const recovery = dictionary.auth.recovery;
+  const parsed = createForgotPasswordSchema(dictionary.validation).safeParse(
+    input,
+  );
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      message: dictionary.auth.serverMessages.checkFields,
+      fieldErrors: getFieldErrors(parsed.error),
+    };
+  }
+
+  try {
+    await executeAuthRequest("/request-password-reset", {
+      email: parsed.data.email,
+    });
+  } catch (error) {
+    if (getAuthStatusCode(error) === 429) {
+      logAuthFailure("password_reset.rate_limited", error, {
+        category: "rate_limit",
+        level: "warn",
+      });
+      return {
+        success: false,
+        message: recovery.serverMessages.tooManyAttempts,
+      };
+    }
+
+    logAuthFailure("password_reset.request_failed", error, {
+      category: "infrastructure",
+    });
+    return { success: false, message: recovery.forgot.fallbackError };
+  }
+
+  return {
+    success: true,
+    redirectTo: localizeInternalPath("/login", locale),
+    message: recovery.forgot.sentMessage,
+  };
+}
+
+/**
+ * Re-sends the verification email (for an expired or lost link). The response
+ * is the same for known, unknown and already-verified addresses; Better Auth
+ * also enforces a constant-time floor, and the endpoint is rate limited.
+ */
+export async function resendVerificationEmailAction(
+  input: unknown,
+): Promise<AuthActionResult> {
+  const { locale, dictionary } = await getRequestDictionary();
+  const copy = dictionary.auth.recovery;
+  const parsed = createForgotPasswordSchema(dictionary.validation).safeParse(
+    input,
+  );
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      message: dictionary.auth.serverMessages.checkFields,
+      fieldErrors: getFieldErrors(parsed.error),
+    };
+  }
+
+  try {
+    await executeAuthRequest("/send-verification-email", {
+      email: parsed.data.email,
+    });
+  } catch (error) {
+    const statusCode = getAuthStatusCode(error);
+    if (statusCode === 429) {
+      logAuthFailure("verification_resend.rate_limited", error, {
+        category: "rate_limit",
+        level: "warn",
+      });
+      return { success: false, message: copy.serverMessages.tooManyAttempts };
+    }
+    // A signed-in caller asking for an already verified address gets 400;
+    // report it like every other accepted request.
+    if (statusCode !== 400) {
+      logAuthFailure("verification_resend.failed", error, {
+        category: "infrastructure",
+      });
+      return { success: false, message: copy.verified.resend.fallbackError };
+    }
+  }
+
+  return {
+    success: true,
+    redirectTo: localizeInternalPath("/login", locale),
+    message: copy.verified.resend.sent,
+  };
+}
+
+/** Consumes a single-use reset token and sets the new password. */
+export async function resetPasswordAction(
+  input: unknown,
+): Promise<AuthActionResult> {
+  const { locale, dictionary } = await getRequestDictionary();
+  const recovery = dictionary.auth.recovery;
+  const parsed = createResetPasswordSchema(dictionary.validation).safeParse(
+    input,
+  );
+
+  if (!parsed.success) {
+    const fieldErrors = getFieldErrors(parsed.error);
+    return {
+      success: false,
+      message: fieldErrors.token
+        ? recovery.reset.invalidMessage
+        : dictionary.auth.serverMessages.checkFields,
+      fieldErrors,
+    };
+  }
+
+  try {
+    await executeAuthRequest("/reset-password", {
+      token: parsed.data.token,
+      newPassword: parsed.data.password,
+    });
+  } catch (error) {
+    const statusCode = getAuthStatusCode(error);
+
+    if (statusCode === 429) {
+      logAuthFailure("password_reset.confirm_rate_limited", error, {
+        category: "rate_limit",
+        level: "warn",
+      });
+      return {
+        success: false,
+        message: recovery.serverMessages.tooManyAttempts,
+      };
+    }
+
+    if (statusCode === 400) {
+      return { success: false, message: recovery.reset.invalidMessage };
+    }
+
+    logAuthFailure("password_reset.confirm_failed", error, {
+      category: "infrastructure",
+    });
+    return { success: false, message: recovery.reset.fallbackError };
+  }
+
+  return {
+    success: true,
+    redirectTo: localizeInternalPath("/login?reset=1", locale),
+    message: recovery.resetDoneNotice,
+  };
 }
 
 export async function signOutAction() {

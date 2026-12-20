@@ -31,6 +31,7 @@
     "prisma:studio": "prisma studio",
     "env:validate:production": "node --conditions=react-server --import tsx scripts/validate-production-env.ts",
     "smoke:production": "tsx scripts/smoke-production.ts",
+    "ops:email-verification:preview": "node --conditions=react-server --import tsx scripts/email-verification-preview.ts",
     "ops:synthetic-data:preview": "node --import tsx scripts/production-synthetic-data-cleanup.ts --mode preview",
     "ops:synthetic-data:execute": "node --import tsx scripts/production-synthetic-data-cleanup.ts --mode execute"
   },
