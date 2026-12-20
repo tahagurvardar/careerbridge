@@ -209,9 +209,10 @@ export const publicPages: PublicDictionary = {
     companySize: "Şirket büyüklüğü",
     founded: "Kuruluş",
     visitWebsite: "Web sitesini ziyaret et",
-    jobsComingTitle: "İş ilanları yakında",
-    jobsComingDescription:
-      "CareerBridge yer tutucu roller göstermez. Gerçek şirket ilanları, özel İş alanıyla birlikte gelecek.",
+    jobsTitle: "Açık ilanlar",
+    jobsEmptyTitle: "Şu anda açık ilan yok",
+    jobsEmptyDescription:
+      "Bu şirketin şu anda yayında ilanı yok. Lütfen daha sonra tekrar kontrol edin.",
   },
   applyPage: {
     metaTitle: "İş ilanına başvur",

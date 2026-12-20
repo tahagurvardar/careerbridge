@@ -1,0 +1,16 @@
+flowchart LR
+  A["Admin account<br/>created only by guarded bootstrap<br/>(never public registration)"] --> B["Sign in"]
+  B --> C["Trust and moderation overview<br/>bounded counts"]
+  C --> D["Users"]
+  C --> E["Companies"]
+  C --> F["Jobs"]
+  C --> G["Platform analytics"]
+  D --> H["Suspend / restore user<br/>reason required, version check"]
+  E --> I["Hide / restore company<br/>(its jobs leave discovery)"]
+  F --> J["Hide / restore job<br/>(new applications blocked)"]
+  H --> K["Sessions revoked on suspend"]
+  H --> L["Immutable audit event"]
+  I --> L
+  J --> L
+  L --> M["Audit log view"]
+  H -.->|"admins and self<br/>cannot be targeted"| X["Refused"]

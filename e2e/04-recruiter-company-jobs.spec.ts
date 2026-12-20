@@ -127,6 +127,8 @@ test("recruiter registers, completes a profile and creates a private company", a
   await expect(
     guest.page.getByRole("heading", { name: "Northstar Labs" }),
   ).toBeVisible();
+  // No published jobs yet: an honest empty state, not a placeholder promise.
+  await expect(guest.page.getByText("No open jobs right now")).toBeVisible();
   await shot(guest.page, "company-public-profile");
   await guest.context.close();
 
@@ -235,6 +237,21 @@ test("recruiter creates, validates, edits, publishes and closes jobs", async ({
   expect((await guest.page.goto(`/en/jobs/${designerSlug}`))?.status()).toBe(
     404,
   );
+  // The public company profile lists its open jobs only (closed ones are gone).
+  const profile = await newSession(browser);
+  const { companyASlug } = readState<{ companyASlug: string }>();
+  await profile.page.goto(`/en/companies/${companyASlug}`);
+  await expect(
+    profile.page.getByText("Senior Frontend Engineer").first(),
+  ).toBeVisible();
+  await expect(
+    profile.page.getByText("Backend Platform Engineer").first(),
+  ).toBeVisible();
+  await expect(profile.page.getByText("Product Designer")).toHaveCount(0);
+  await expect(profile.page.getByText("Job listings coming next")).toHaveCount(
+    0,
+  );
+  await profile.context.close();
   await guest.context.close();
 
   const slugs = await sql<{ id: string; slug: string }>(

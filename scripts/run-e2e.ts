@@ -27,7 +27,9 @@ const skipBuild = argv.includes("--skip-build");
 const perf = argv.includes("--perf");
 const playwrightArgs = argv.filter(
   (argument) =>
-    !["--skip-build", "--hold", "--keep-artifacts"].includes(argument),
+    !["--skip-build", "--hold", "--keep-artifacts", "--perf"].includes(
+      argument,
+    ),
 );
 
 const BUCKET = "careerbridge-e2e-private";
@@ -274,7 +276,21 @@ async function main(): Promise<number> {
       console.log(
         `HOLD ${JSON.stringify({ E2E_BASE_URL: origin, E2E_DATABASE_URL: databaseUrl, E2E_MAIL_DIR: mailDir, E2E_CRON_SECRET: cronSecret, E2E_WORK_DIR: workDir })}`,
       );
-      await new Promise((resolve) => setTimeout(resolve, 3_600_000));
+      // Held for manual review until Ctrl+C or one hour; then the finally
+      // block below removes every container, network and temp file. No tests run.
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(
+          resolve,
+          Number(process.env.E2E_HOLD_SECONDS ?? 3600) * 1000,
+        );
+        for (const signal of ["SIGINT", "SIGTERM"] as const) {
+          process.once(signal, () => {
+            clearTimeout(timer);
+            resolve();
+          });
+        }
+      });
+      return 0;
     }
     const playwrightCli = path.join(
       root,

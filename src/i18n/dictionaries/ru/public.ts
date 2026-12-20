@@ -215,9 +215,10 @@ export const publicPages: PublicDictionary = {
     companySize: "Размер компании",
     founded: "Основана",
     visitWebsite: "Перейти на сайт",
-    jobsComingTitle: "Вакансии компании скоро появятся",
-    jobsComingDescription:
-      "CareerBridge не показывает роли-заглушки. Настоящие вакансии компаний появятся вместе с доменом вакансий.",
+    jobsTitle: "Открытые вакансии",
+    jobsEmptyTitle: "Сейчас нет открытых вакансий",
+    jobsEmptyDescription:
+      "У этой компании сейчас нет опубликованных вакансий. Загляните позже.",
   },
   applyPage: {
     metaTitle: "Откликнуться на вакансию",

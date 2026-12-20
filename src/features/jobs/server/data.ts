@@ -224,6 +224,28 @@ export function getPublishedJobs(
   });
 }
 
+/** Upper bound on jobs rendered on one public company profile. */
+const MAX_COMPANY_PROFILE_JOBS = 20;
+
+/**
+ * Published jobs of one published company, for its public profile. Uses the
+ * same visibility predicate as discovery, so hidden, unpublished, draft and
+ * closed jobs never appear.
+ */
+export function getPublishedJobsForCompany(
+  prisma: PrismaClient,
+  companySlug: string,
+) {
+  return prisma.job.findMany({
+    where: {
+      AND: [PUBLIC_JOB_VISIBILITY_WHERE, { company: { slug: companySlug } }],
+    },
+    select: publicJobCardSelect,
+    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+    take: MAX_COMPANY_PROFILE_JOBS,
+  });
+}
+
 export function getFeaturedPublishedJobs(prisma: PrismaClient, take = 3) {
   return prisma.job.findMany({
     where: PUBLIC_JOB_VISIBILITY_WHERE,

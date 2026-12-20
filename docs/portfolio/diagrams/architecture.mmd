@@ -1,0 +1,43 @@
+flowchart TB
+  subgraph Client["Browser"]
+    UI["Localized UI<br/>(Server Components + small client islands)"]
+  end
+
+  subgraph Edge["Next.js 16 application (single deployable)"]
+    Proxy["proxy.ts<br/>locale routing, x-cb-locale"]
+    Pages["App Router pages<br/>authorize on every request"]
+    Actions["Server Actions<br/>Zod validation, role check"]
+    Routes["Route Handlers<br/>/api/auth (allow-listed)<br/>/api/documents/:id/download<br/>/api/internal/email-dispatch/cron<br/>/api/health"]
+    Headers["Security headers + CSP"]
+  end
+
+  subgraph Domain["src/features/* (domain modules)"]
+    Rules["Pure rules<br/>lifecycle, eligibility, schemas"]
+    Mut["Mutations<br/>ownership re-check, compare-and-set,<br/>Serializable where needed"]
+    Data["Scoped reads<br/>candidate / owner / admin"]
+  end
+
+  Auth["Better Auth<br/>DB sessions, hashed reset tokens,<br/>DB-backed rate limiter"]
+  DB[("PostgreSQL<br/>via Prisma 7 + adapter-pg")]
+  Store[("Private object storage<br/>S3-compatible, SigV4")]
+  Outbox["Email outbox<br/>idempotent claim, retry, dead letter"]
+  Mail["Email provider<br/>Resend (prod) / capture (local E2E)"]
+
+  UI --> Proxy --> Pages
+  UI --> Actions
+  UI --> Routes
+  Pages --> Data
+  Actions --> Rules
+  Actions --> Mut
+  Routes --> Auth
+  Actions --> Auth
+  Mut --> DB
+  Data --> DB
+  Auth --> DB
+  Mut --> Outbox
+  Outbox --> DB
+  Routes -->|"cron dispatch"| Outbox --> Mail
+  Auth -->|"verification / reset links<br/>(never stored in outbox)"| Mail
+  Mut --> Store
+  Routes -->|"re-authorized download"| Store
+  Edge --- Headers

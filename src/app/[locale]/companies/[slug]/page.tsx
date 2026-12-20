@@ -15,6 +15,8 @@ import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { JobCard } from "@/features/jobs/components/job-card";
+import { getPublishedJobsForCompany } from "@/features/jobs/server/data";
 import { safeHttpUrlSchema } from "@/features/recruiter-company/schemas";
 import { getPublishedCompanyBySlug } from "@/features/recruiter-company/server/data";
 import { localizeInternalPath } from "@/i18n/paths";
@@ -54,6 +56,7 @@ export default async function PublicCompanyPage({
   const company = await getPublishedCompanyBySlug(getPrismaClient(), slug);
   if (!company) notFound();
   const website = safeHttpUrlSchema.safeParse(company.websiteUrl ?? "");
+  const jobs = await getPublishedJobsForCompany(getPrismaClient(), slug);
 
   return (
     <section className="relative overflow-hidden py-10 sm:py-14">
@@ -173,18 +176,34 @@ export default async function PublicCompanyPage({
           </Card>
         </div>
 
-        <Card className="mt-6 border-dashed">
-          <CardContent className="flex flex-col items-center px-6 py-12 text-center">
-            <BriefcaseBusiness
-              aria-hidden="true"
-              className="text-muted-foreground size-9"
-            />
-            <h2 className="mt-4 text-xl font-semibold">{t.jobsComingTitle}</h2>
-            <p className="text-muted-foreground mt-2 max-w-xl leading-7">
-              {t.jobsComingDescription}
-            </p>
-          </CardContent>
-        </Card>
+        <h2 className="mt-10 text-2xl font-semibold tracking-tight">
+          {t.jobsTitle}
+        </h2>
+        {jobs.length ? (
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            {jobs.map((job) => (
+              <JobCard
+                key={job.slug}
+                job={job}
+                locale={locale}
+                dictionary={dictionary}
+              />
+            ))}
+          </div>
+        ) : (
+          <Card className="mt-6 border-dashed">
+            <CardContent className="flex flex-col items-center px-6 py-12 text-center">
+              <BriefcaseBusiness
+                aria-hidden="true"
+                className="text-muted-foreground size-9"
+              />
+              <h3 className="mt-4 text-xl font-semibold">{t.jobsEmptyTitle}</h3>
+              <p className="text-muted-foreground mt-2 max-w-xl leading-7">
+                {t.jobsEmptyDescription}
+              </p>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </section>
   );

@@ -246,8 +246,9 @@ export const publicPages = {
     companySize: "Company size",
     founded: "Founded",
     visitWebsite: "Visit website",
-    jobsComingTitle: "Job listings coming next",
-    jobsComingDescription:
-      "CareerBridge does not show placeholder roles. Real company job listings will arrive with the dedicated Job domain.",
+    jobsTitle: "Open jobs",
+    jobsEmptyTitle: "No open jobs right now",
+    jobsEmptyDescription:
+      "This company has no published jobs at the moment. Check back soon.",
   },
 };

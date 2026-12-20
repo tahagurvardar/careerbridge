@@ -236,3 +236,36 @@ Enforcement is off by default (`AUTH_REQUIRE_EMAIL_VERIFICATION` unset). Existin
 While enforced, registering an address that already has an account returns the same response as a new registration (no session, no error), which removes the registration enumeration signal. The resend form on `/[locale]/email-verified` re-issues links and is rate limited (5 per 15 minutes per client IP).
 
 The auth rate limiter keys on the client IP taken from `x-forwarded-for`. Production must sit behind a proxy that overwrites that header (Vercel does); this has not been verified for the real deployment.
+
+## Release notes and rollback for the hardening release (Phases 2–4)
+
+These changes exist on local engineering branches only. **They have not been deployed and nothing here has been verified in production.**
+
+### What changes in production
+
+| Change                                                                                                       | Operational impact                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Migration `20260720090000_auth_rate_limit_storage`                                                           | Adds one table, `"rateLimit"`. Additive and backward compatible: the previous application ignores it.                                                                            |
+| Auth rate limiting moves from memory to PostgreSQL                                                           | One extra read/write per auth request. Limits are keyed by client IP and path, so the host must supply a trusted `x-forwarded-for` (Vercel does; not verified for this project). |
+| New pages `/forgot-password`, `/reset-password`, `/email-verified`; verification email on sign-up            | Requires working email delivery to be useful. Without it users still register and sign in (verification is not enforced by default).                                             |
+| `Content-Security-Policy`, `Cross-Origin-Opener-Policy`; `browsing-topics` removed from `Permissions-Policy` | Browse the preview deployment with the console open before promoting. The policy keeps `script-src 'unsafe-inline'` (Next.js inline bootstrap).                                  |
+| Recruiter job list capped at 100, public company directory at 60                                             | Visible "showing the newest/first N" note.                                                                                                                                       |
+| Public company page lists open jobs                                                                          | Replaces a placeholder.                                                                                                                                                          |
+| Optional `AUTH_REQUIRE_EMAIL_VERIFICATION`                                                                   | Leave unset until email delivery is verified; see the enforcement rollout above.                                                                                                 |
+
+`EMAIL_DELIVERY_DRIVER=capture` and `EMAIL_CAPTURE_DIR` are for local browser tests only. The capture driver refuses to run on a non-loopback origin or when any `VERCEL_ENV` is set, and the production environment validator still requires the Resend driver. Never set them in a deployed environment.
+
+### Release checklist
+
+1. Run the local gates: `npm test`, `npm run test:integration:local`, `npm run test:e2e`, lint, typecheck, format check, build, `npm audit`.
+2. Deploy to a **Preview** first. Confirm: `npm run smoke:production -- <preview origin>`; sign-in, registration and forgot-password in a browser with the console open (no CSP errors); a verification and a reset email reach a mailbox you own.
+3. Apply migrations only after the build succeeds (the controlled workflow already does this), then promote.
+4. After promotion: health check, smoke suite, one real sign-in.
+
+### Rollback
+
+- **Application rollback** (promote the previous deployment): safe. The added table is ignored by the old code; unused reset-token rows in `verification` are hashed and expire.
+- **No down-migration is needed or recommended.** If the table must go, drop `"rateLimit"` only after the application no longer references it.
+- If rate limiting misbehaves (for example every client shares one bucket because no client IP is forwarded), roll back the application first; do not disable the limiter in place.
+- If email delivery fails: password reset and verification emails are lost silently by design (sending is best effort and never changes the response). Fix the provider configuration; users can request a new link.
+- Verification enforcement rollback: unset `AUTH_REQUIRE_EMAIL_VERIFICATION` and redeploy.
