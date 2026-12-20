@@ -39,8 +39,7 @@ export function getSecurityHeaders(
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     {
       key: "Permissions-Policy",
-      value:
-        "camera=(), microphone=(), geolocation=(), browsing-topics=(), payment=(), usb=()",
+      value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
     },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },

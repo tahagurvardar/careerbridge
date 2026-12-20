@@ -55,3 +55,23 @@ describe("production security headers", () => {
     expect(headers["Strict-Transport-Security"]).toContain("max-age=63072000");
   });
 });
+
+describe("Permissions-Policy", () => {
+  it("only names features current browsers recognize", () => {
+    const policy = getSecurityHeaders({}).find(
+      ({ key }) => key === "Permissions-Policy",
+    )!.value;
+    // Chrome logs "Unrecognized feature" for every page when a retired feature
+    // such as browsing-topics is listed.
+    expect(policy).not.toContain("browsing-topics");
+    for (const feature of [
+      "camera",
+      "microphone",
+      "geolocation",
+      "payment",
+      "usb",
+    ]) {
+      expect(policy).toContain(`${feature}=()`);
+    }
+  });
+});

@@ -1,6 +1,8 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
 export type EmailProviderMessage = {
   to: string;
@@ -54,6 +56,44 @@ export function createLogEmailProvider(): EmailDeliveryProvider {
         provider: "log",
         providerMessageId: `simulated-${randomUUID()}`,
       };
+    },
+  };
+}
+
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+
+/**
+ * Local-only synthetic mail adapter for browser end-to-end tests: writes each
+ * message to a JSON file instead of delivering it. It can only be enabled when
+ * the application is addressed over loopback, no Vercel environment is set,
+ * and a capture directory is configured, so it can never be active in a real
+ * deployment (which always has a public origin and sets VERCEL_ENV).
+ */
+export function createCaptureEmailProvider(
+  env: Record<string, string | undefined> = process.env,
+): EmailDeliveryProvider {
+  const directory = env.EMAIL_CAPTURE_DIR?.trim();
+  let loopback = false;
+  try {
+    loopback = LOOPBACK_HOSTS.has(
+      new URL(env.BETTER_AUTH_URL ?? "").hostname.toLowerCase(),
+    );
+  } catch {
+    loopback = false;
+  }
+  if (!directory || !loopback || env.VERCEL_ENV) {
+    throw new EmailProviderFailure("CAPTURE_DRIVER_FORBIDDEN", false);
+  }
+  return {
+    name: "capture",
+    async send(message) {
+      mkdirSync(directory, { recursive: true });
+      const id = `${Date.now()}-${randomUUID()}`;
+      writeFileSync(
+        path.join(directory, `${id}.json`),
+        JSON.stringify({ ...message, capturedAt: new Date().toISOString() }),
+      );
+      return { provider: "capture", providerMessageId: id };
     },
   };
 }
@@ -121,6 +161,7 @@ export function createResendEmailProvider(
 
 export function getEmailDeliveryProvider(): EmailDeliveryProvider {
   const driver = (process.env.EMAIL_DELIVERY_DRIVER ?? "log").trim();
+  if (driver === "capture") return createCaptureEmailProvider();
   if (process.env.NODE_ENV === "production" && driver !== "resend") {
     throw new EmailProviderFailure("PRODUCTION_DRIVER_REQUIRED", false);
   }
