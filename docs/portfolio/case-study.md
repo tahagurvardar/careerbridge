@@ -32,16 +32,22 @@ See [diagrams](diagrams.md) for the system architecture, database relationships 
 
 ## 4. What testing found
 
-The test pyramid is 508 unit tests, 226 integration tests against real PostgreSQL and 35 browser tests in real Chrome against the production build. The interesting part is what they caught:
+The test pyramid is 558 unit tests, 245 integration tests against real PostgreSQL and 45 browser tests in real Chrome against the production build (11 specs, including an axe-core accessibility scan over 58 page/theme views with zero violations), plus a reproducible autocannon load test and a seeded per-page performance harness. The interesting part is what they caught:
 
 1. **A real race in job lifecycle** (Phase 2). `publish` and `archive` could run concurrently, both pass their own transition check and the later write could resurrect an archived job as published. Reproduced with a failing test first (three failures), fixed with compare-and-set, regression test kept.
-2. **No account recovery and no email verification.** Implemented with hashed single-use tokens, session revocation, identical responses for known and unknown addresses, and rate limits; replay, expiry, tampering, concurrency and enumeration are all tested.
+2. **No account recovery and no email verification.** Implemented with hashed single-use reset tokens, signed expiring (stateless, reusable until expiry) verification links, session revocation, identical responses for known and unknown addresses, and rate limits; replay, expiry, tampering, concurrency and enumeration are all tested.
 3. **Rate limiting that did not scale out.** Replaced with a shared database store; a test proves a second server instance sees the first one's counter.
 4. **A CSP violation on every form page, found only in a real browser** (Phase 3). Zod's runtime `new Function` probe is blocked by a strict CSP. Unit tests cannot see this; the browser suite's violation listener did.
 5. **A retired Permissions-Policy feature** logged a Chrome warning on every page.
 6. **Unbounded lists** (Phase 4). Measured on a 20,000-job dataset: a recruiter's job list took 720 ms and 17.8 MB, the public company directory 142 ms and 3.1 MB. Bounded and re-measured: 92 ms / 1.25 MB and 29 ms / 0.5 MB.
 7. **A placeholder** ("Job listings coming next") on the public company page, shown even for companies with open jobs. Replaced with the real listing.
-8. Two experiments that **did not** help and were reverted: trigram indexes for search and a lighter zod import. Recording negative results is part of the evidence.
+8. **Lists that still had no paging, and hard caps that hid data** (Phase 6). The Phase 4 caps on recruiter jobs, job search and the company directory became server-side pagination (25 / 24 / 24 per page) with count queries, clamped page numbers and preserved filters; integration tests walk every page and prove nothing is lost, duplicated or leaked across actors, and browser tests exercise the controls and hostile `?page=` values.
+9. **An invitation-ownership gap under optional verification.** Because email verification is not enforced at sign-in by default, an unverified account registered with someone else's address could see and accept that address's company invitation. Invitations now require a verified email on create, list, accept and decline; an unverified target is indistinguishable from an unknown address. The browser and integration suites cover the behaviour, and the UI offers a resend-verification prompt.
+10. **Accessibility defects found by the automated scan.** The admin overview wrapped `<dt>/<dd>` pairs in cards without a valid `<dl>` structure, and a decorative home link exposed a redundant accessible name. Fixed, then re-scanned across all roles and themes: 58 views, 0 violations. Automated checks do not replace manual keyboard and screen-reader review.
+11. **Operational hardening:** client-IP header/trusted-proxy configuration validated at startup, a `rateLimit.lastRequest` index, and a protected maintenance cron route that prunes expired rate-limit rows, sessions and verification records.
+12. Two experiments that **did not** help and were reverted: trigram indexes for search and a lighter zod import. Recording negative results is part of the evidence.
+
+The load test drives 6 scenarios at 10 and 50 connections for 15 seconds each (12 runs) against the production build on a disposable, 20,000-job dataset: 12,251 requests, 0 errors/timeouts, 31–119 req/s, p50 81–1,549 ms and p99 351–2,336 ms; the single Node process peaked at 114% of one core, 799 MB RSS and 11 PostgreSQL connections (8 active). Generator, app and database shared one machine, so these describe that environment, not production capacity.
 
 ## 5. Engineering practices
 
@@ -52,12 +58,13 @@ The test pyramid is 508 unit tests, 226 integration tests against real PostgreSQ
 
 ## 6. Limitations (honest)
 
-- Phases 2–5 were developed and verified locally only: nothing from them has been deployed, and there is no remote CI result for this work.
-- Real email delivery, real cloud storage and the production proxy/IP behaviour are unverified.
-- Chrome only; no automated accessibility audit; no load test (latencies are single-user on one machine).
-- No job reopening, no email-ownership enforcement by default, no legal pages, search returns the newest 60 matches without paging.
+- Phases 2–6 were developed and verified locally only: nothing from them has been deployed, and there is no remote CI result for this work. The browser CI job was added but has not run on GitHub; a local Linux Docker attempt passed 39 of 45 tests before the container ran out of memory.
+- Real email delivery, real cloud storage and the production proxy/IP behaviour are unverified. Client-IP header and trusted-proxy configuration is implemented and unit/integration tested, but not confirmed on the deployed host.
+- Chrome only; the automated axe scan is not a manual keyboard/screen-reader audit. The load test is single-machine; per-page latencies are single-user on one machine.
+- No job reopening, no legal pages (Terms and Privacy are not published although registration requires accepting them), no signed-in password/email change, and no account deletion/export. Search and main lists are paginated, while some other lists remain capped rather than paged.
 - Shared first-load JavaScript is about 246 KB gzip on every page; an attempt to reduce it did not work and a proper bundle analysis was not done.
+- The Mermaid diagrams were validated and rendered locally with a local Mermaid build (SVG/PNG checked in), but rendering on GitHub has not been visually confirmed.
 
 ## 7. What I would do next
 
-Run the browser suite in CI, publish the legal pages, verify email delivery and enable verification enforcement, add a load test and a bundle analysis, and add keyset pagination to search.
+Run the browser suite and load test in CI and obtain a green remote run, publish owner-approved legal pages, verify email delivery and enable verification enforcement, verify the production client-IP/proxy configuration and CSP, add a bundle analysis, and complete manual accessibility/localization QA. Keyset pagination is a reasonable next step if tables grow well beyond the synthetic 20,000-job dataset.

@@ -115,6 +115,9 @@ export const recruiter: RecruiterDictionary = {
     companyUnpublished: "Şirkət profili yayımdan çıxarıldı.",
   },
   invitations: {
+    verifyTitle: "Dəvətləri görmək üçün e-poçtunuzu doğrulayın",
+    verifyDescription:
+      "Dəvətlər e-poçt ünvanına göndərilir, ona görə ünvanın sizə aid olduğunu sübut edənə qədər gizli qalır. Aşağıdan yeni doğrulama keçidi sorğulayın, açın və bura qayıdın.",
     title: "Şirkət dəvətləri",
     description:
       "Xüsusi olaraq işəgötürən hesabınıza göndərilmiş dəvətləri qəbul və ya rədd edin. Qəbul etmək sahiblik deyil, Üzv girişi verir.",
@@ -216,8 +219,6 @@ export const recruiter: RecruiterDictionary = {
       pipelineDescription: "Vakansiyalarınızdan biri üzrə namizəd axını.",
     },
     list: {
-      limitNote:
-        "Ən yeni {count} elan göstərilir. Siyahını daraltmaq üçün filtrlərdən istifadə edin.",
       title: "Vakansiyalarınız",
       description:
         "Sahibi olduğunuz şirkətlər üzrə bütün vakansiyalar. Tam vakansiyanı dərc edənədək qaralamalar məxfi qalır.",
@@ -485,7 +486,8 @@ export const recruiter: RecruiterDictionary = {
     inviteDescription:
       "Dəvətlərin müddəti 14 gündən sonra bitir və həmişə Üzv rolu verir.",
     email: "İşəgötürən e-poçtu",
-    emailHint: "E-poçt mövcud CareerBridge İşəgötürən hesabına aid olmalıdır.",
+    emailHint:
+      "E-poçt, ünvanı doğrulanmış mövcud CareerBridge İşəgötürən hesabına aid olmalıdır.",
     emailPlaceholder: "isegoturen@example.com",
     send: "Dəvət göndərin",
     sending: "Göndərilir…",
@@ -542,7 +544,9 @@ export const recruiter: RecruiterDictionary = {
       notFound: "Bu komanda qeydi tapılmadı və ya sizin üçün əlçatan deyil.",
       forbidden: "Bu komanda dəyişikliyini etməyə icazəniz yoxdur.",
       accountRequired:
-        "Dəvətlər yalnız mövcud İşəgötürən hesabına göndərilə bilər.",
+        "Dəvətlər yalnız e-poçt ünvanı doğrulanmış mövcud İşəgötürən hesabına göndərilə bilər.",
+      emailNotVerified:
+        "Dəvətlərə cavab verməzdən əvvəl e-poçt ünvanınızı doğrulayın.",
       selfInvite: "Özünüzü bu şirkətə dəvət edə bilməzsiniz.",
       alreadyMember: "Bu işəgötürən artıq şirkət üzvüdür.",
       duplicateInvitation: "Bu işəgötürənin şirkətə artıq aktiv dəvəti var.",

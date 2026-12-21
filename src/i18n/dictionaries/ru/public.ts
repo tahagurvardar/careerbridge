@@ -26,7 +26,6 @@ export const publicPages: PublicDictionary = {
     recentlyPublished: "Недавно опубликованные",
     noPublishedJobsShort:
       "Опубликованных вакансий пока нет. Новые роли появятся здесь, как только компании их опубликуют.",
-    viewJobAria: "Открыть вакансию «{jobTitle}» в компании {companyName}",
     statsAria: "Обзор платформы",
     stats: {
       rolesValue: "3 связанные роли",
@@ -121,7 +120,7 @@ export const publicPages: PublicDictionary = {
     salaryNotDisclosed: "Зарплата не указана",
     signInToSave: "Войдите, чтобы сохранить",
     viewDetails: "Подробнее",
-    viewJobAria: "Открыть вакансию «{jobTitle}» в компании {companyName}",
+    viewJobAria: "Подробнее: вакансия «{jobTitle}» в компании {companyName}",
     salaryFrom: "От {amount}",
     salaryUpTo: "До {amount}",
   },
@@ -175,8 +174,6 @@ export const publicPages: PublicDictionary = {
     applyNow: "Откликнуться",
   },
   companies: {
-    limitNote:
-      "Показаны первые {count} компаний по алфавиту. Используйте поиск или фильтры, чтобы найти остальные.",
     introEyebrow: "Поиск компаний",
     introTitle: "Узнайте, как работают команды, прежде чем откликаться.",
     introDescription:

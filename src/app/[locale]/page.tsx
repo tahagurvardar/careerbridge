@@ -35,7 +35,6 @@ import { getFeaturedPublishedJobs } from "@/features/jobs/server/data";
 import { localizeInternalPath } from "@/i18n/paths";
 import { getDictionary, resolvePageLocale } from "@/i18n/server";
 import { buildLocaleAlternates } from "@/i18n/seo";
-import { formatMessage } from "@/i18n/translate";
 import { getPrismaClient } from "@/lib/prisma";
 
 export async function generateMetadata({
@@ -183,10 +182,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                       <Link
                         key={job.slug}
                         href={localize(`/jobs/${job.slug}`)}
-                        aria-label={formatMessage(t.viewJobAria, {
-                          jobTitle: job.title,
-                          companyName: job.company.name,
-                        })}
                         className="bg-muted/60 hover:bg-muted focus-visible:ring-ring flex items-center gap-3 rounded-xl p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none"
                       >
                         <span className="bg-background flex size-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-semibold shadow-sm">

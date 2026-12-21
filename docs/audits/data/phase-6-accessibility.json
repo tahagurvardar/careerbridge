@@ -1,0 +1,356 @@
+{
+  "tool": "axe-core via @axe-core/playwright",
+  "standard": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+  "pagesScanned": 58,
+  "pagesWithAnyViolation": 0,
+  "results": [
+    {
+      "role": "guest",
+      "url": "/en",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/jobs",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/jobs?page=2",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/jobs/senior-frontend-engineer",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/companies",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/companies/northstar-labs",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/login",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/register",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/forgot-password",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/reset-password",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/email-verified?error=INVALID_TOKEN",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/this-page-does-not-exist",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/tr/jobs",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/ru/login",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/jobs",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "role": "guest",
+      "url": "/en/login",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/candidate/dashboard",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/candidate/profile",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/candidate/profile/edit",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/candidate/profile/education/new",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/candidate/documents",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/candidate/applications",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/candidate/applications/cmxwgs12e000k8gv6f48200or",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/candidate/saved-jobs",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/candidate/interviews",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/candidate/interviews/cmxwgsaj300178gv62ttpopac",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/candidate/analytics",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/notifications",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/settings/notifications",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "candidate",
+      "url": "/en/jobs/senior-frontend-engineer/apply",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/dashboard",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/profile",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/companies",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/companies/cmxwgrljl000a8gv682m3tgcd",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/companies/cmxwgrljl000a8gv682m3tgcd/edit",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/companies/cmxwgrljl000a8gv682m3tgcd/team",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/jobs",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/jobs?page=2",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/jobs/new",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/jobs/cmxwgro9k000d8gv6yt4bktvc",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/jobs/cmxwgro9k000d8gv6yt4bktvc/edit",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/jobs/cmxwgro9k000d8gv6yt4bktvc/applications",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/applications",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/applications/cmxwgs12e000k8gv6f48200or",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/interviews",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/interviews/cmxwgsaj300178gv62ttpopac",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/invitations",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "recruiter",
+      "url": "/en/recruiter/analytics",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "url": "/en/admin/users/PIeB4gn7RxfDe4PhvIBkHuJaWf7UX1ah",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "url": "/en/admin/companies/cmxwgrljl000a8gv682m3tgcd",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "url": "/en/admin/jobs/cmxwgro9k000d8gv6yt4bktvc",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "url": "/en/admin",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "url": "/en/admin/users",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "url": "/en/admin/companies",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "url": "/en/admin/jobs",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "url": "/en/admin/audit",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "role": "admin",
+      "url": "/en/admin/analytics",
+      "theme": "light",
+      "violations": []
+    }
+  ]
+}

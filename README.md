@@ -12,7 +12,7 @@ moderation, and four-locale delivery in one server-first Next.js application.
 - [Architecture](docs/architecture.md)
 - [Portfolio pack: case study, diagrams, feature inventory, evidence](docs/portfolio/README.md)
 
-> **Hardening status (Phases 2–5, local only):** account recovery, email verification, shared rate limiting, a CSP, concurrency fixes, a 35-test browser suite and performance bounds were built and verified in isolated local environments. **None of it is deployed, and remote CI has not run it.** Real email delivery, real object storage, the production proxy's client-IP header and the CSP on a deployed host remain unverified launch gates.
+> **Hardening status (Phases 2-6, local only):** account recovery, email verification, shared rate limiting, a CSP, concurrency fixes, server-side pagination, a 45-test browser suite (including an axe accessibility scan), a 558-test unit suite, a 245-test integration suite and an isolated load test were built and verified in isolated local environments. **None of it is deployed, and remote CI has not run it.** Real email delivery, real object storage, the production proxy's client-IP header and the CSP on a deployed host remain unverified launch gates, and Terms/Privacy pages are still absent.
 
 > **Release status (production deployment, earlier audit):** The production deployment and public smoke suite are live.
 > Candidate registration, login, dashboard access, and signed-out Candidate route
@@ -210,6 +210,7 @@ It is development-only and refuses known production environments.
 | `npm run test:integration`                   | Explicit isolated PostgreSQL integration tests | Never                             |
 | `npm run test:e2e`                           | Chrome E2E over the production build, isolated | Never                             |
 | `npm run perf:measure -- <label>`            | Seeded per-page statement and latency report   | Never                             |
+| `npm run load:test -- <label>`               | Isolated autocannon load test (latency, rps)   | Never                             |
 | `npm run lint`                               | ESLint                                         | Never                             |
 | `npm run typecheck`                          | Next.js type generation and TypeScript         | Never                             |
 | `npm run format:check`                       | Prettier check                                 | Never                             |
@@ -233,10 +234,13 @@ CI runs Prisma generation/validation, unit tests, dependency audit, lint, typech
 formatting, and build. Its integration job provisions a temporary PostgreSQL service
 container with a health check, verifies the migration target is synthetic before
 applying migrations, runs the integration suite, and asserts that all integration
-files executed with zero skipped tests. The browser E2E suite (`npm run test:e2e`,
-35 tests) is **not yet part of the CI workflow**, and there is no coverage threshold.
-Latest local totals: 508 unit, 226 integration, 35 browser tests, all passing; see
-[test and security evidence](docs/portfolio/evidence.md).
+files executed with zero skipped tests. An `e2e` job was added to the workflow for the
+authenticated browser suite (45 tests across 11 specs, bundled Chromium, disposable
+PostgreSQL service container, temp screenshot directory, no secrets); it has not yet
+run on GitHub because the branch is unpushed. There is no coverage threshold.
+Latest local totals: 558 unit, 245 integration, 45 browser tests, all passing; see
+[test and security evidence](docs/portfolio/evidence.md) and the
+[Phase 6 release-readiness report](docs/audits/phase-6-release-readiness-report.md).
 
 ## Production deployment
 
@@ -267,10 +271,13 @@ robots/sitemap generation, server authorization, secure production cookies,
 conservative headers, rate limits, redacted logs, and private document delivery.
 
 Implemented since: a Content Security Policy (no violations observed in Chrome across
-every public and role page) and authenticated browser E2E for all three roles.
-Still required: automated accessibility checks, full desktop/mobile/keyboard/
-screen-reader/four-locale QA, Core Web Vitals baselines, a CSP check on the
-deployed host, and production verification of the multi-role flows.
+every public and role page), authenticated browser E2E for all three roles, an
+automated axe-core accessibility scan (58 page/theme views, 0 violations, recorded in
+`docs/audits/data/phase-6-accessibility.json`), server-side pagination on job search,
+the company directory and recruiter jobs, and an isolated autocannon load test.
+Still required: manual keyboard/screen-reader/four-locale QA, Core Web Vitals
+baselines, a CSP check on the deployed host, and production verification of the
+multi-role flows.
 
 ## Limitations and roadmap
 
@@ -282,11 +289,14 @@ deployed host, and production verification of the multi-role flows.
   remain **UNVERIFIED**.
 - Arbitrary-recipient email delivery and recurring Cron ownership are **UNVERIFIED**.
 - There is no EmailOutbox operational UI, Job reopen, or password/email change for
-  signed-in users. Job search returns the newest 60 matches without paging.
+  signed-in users. Job search, the company directory and recruiter job lists are
+  server-paginated; other lists retain bounded caps or existing pagination.
 - Registration requires accepting Terms and Privacy, but public `/terms` and
   `/privacy` routes and policy documents are not yet published.
 - Alert ownership and restore/rotation drills remain; performance was measured on one
-  machine with a 20,000-job synthetic dataset (no load test).
+  machine with a 20,000-job synthetic dataset, and the load test ran on the same
+  machine as app and database (numbers describe that environment, not production
+  capacity).
 - Job recommendations and AI assistance are deferred; AI makes no hiring decisions.
 
 See the [final release-readiness & portfolio audit](docs/final-release-readiness-audit.md)

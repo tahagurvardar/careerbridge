@@ -11,7 +11,9 @@ import { createAccountEmailSender } from "@/features/auth/server/account-email-s
 import type { EmailDeliveryProvider } from "@/features/email/server/provider";
 import {
   resolveAuthRuntimeConfiguration,
+  resolveClientIpConfiguration,
   resolveEmailVerificationEnforcement,
+  type ClientIpConfiguration,
 } from "@/lib/env/server";
 import { getPrismaClient } from "@/lib/prisma";
 
@@ -49,6 +51,7 @@ export function createAuth({
   prismaClient,
   accountEmailProvider,
   enforceEmailVerification = resolveEmailVerificationEnforcement(),
+  clientIp = resolveClientIpConfiguration(),
 }: {
   enableNextCookies?: boolean;
   prismaClient?: ReturnType<typeof getPrismaClient>;
@@ -56,6 +59,8 @@ export function createAuth({
   accountEmailProvider?: EmailDeliveryProvider;
   /** Defaults to AUTH_REQUIRE_EMAIL_VERIFICATION; overridable for tests. */
   enforceEmailVerification?: boolean;
+  /** Defaults to AUTH_CLIENT_IP_HEADERS / AUTH_TRUSTED_PROXY_CIDRS. */
+  clientIp?: ClientIpConfiguration;
 } = {}) {
   const { baseURL, secret, trustedOrigins, secureCookies } =
     resolveAuthRuntimeConfiguration();
@@ -227,6 +232,15 @@ export function createAuth({
     },
     advanced: {
       cookiePrefix: "careerbridge",
+      // The rate limiter keys on this address. Any client can send these
+      // headers, so they must be ones the platform overwrites; see
+      // resolveClientIpConfiguration and docs/deployment.md.
+      ipAddress: {
+        ipAddressHeaders: clientIp.ipAddressHeaders,
+        ...(clientIp.trustedProxies.length > 0
+          ? { trustedProxies: clientIp.trustedProxies }
+          : {}),
+      },
       backgroundTasks: { handler: runInBackground },
       // Better Auth silently turns origin/CSRF validation off when
       // NODE_ENV=test. State it explicitly so tests exercise the production

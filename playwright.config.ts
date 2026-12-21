@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
+import { browserChannel } from "./e2e/support/browser";
+
 // Browser E2E suite. Run through `npm run test:e2e` (scripts/run-e2e.ts), which
 // provisions the isolated environment and sets the E2E_* variables below.
 // The suite is one ordered journey over shared synthetic state, so it runs
@@ -20,7 +22,7 @@ export default defineConfig({
   outputDir: "test-results",
   use: {
     baseURL: process.env.E2E_BASE_URL,
-    channel: "chrome",
+    channel: browserChannel(),
     headless: true,
     ignoreHTTPSErrors: true,
     locale: "en-US",

@@ -24,6 +24,7 @@
     "test:integration:local": "node --import tsx scripts/run-local-integration-tests.ts",
     "test:e2e": "node --import tsx scripts/run-e2e.ts",
     "perf:measure": "node --import tsx scripts/run-e2e.ts --perf",
+    "load:test": "node --import tsx scripts/run-e2e.ts --load",
     "admin:bootstrap": "node --conditions=react-server --import tsx scripts/bootstrap-admin.ts",
     "postinstall": "prisma generate",
     "prisma:generate": "prisma generate",
@@ -61,12 +62,14 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/pg": "^8.20.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "autocannon": "^9.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "prettier": "^3.9.5",

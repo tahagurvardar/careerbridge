@@ -323,16 +323,28 @@ export async function runLocalIntegrationTests(
         "--reporter=verbose",
         "--reporter=json",
         `--outputFile=${reportPath}`,
+        // Optional file filters (`npm run test:integration:local -- tests/x`)
+        // for fast iteration; with none, every integration file runs.
+        ...argv.filter((argument) => !argument.startsWith("--")),
       ],
       { cwd, env: testEnv },
     );
-    runCommand(
-      spawn,
-      log,
-      process.execPath,
-      [path.join(cwd, "scripts", "assert-integration-results.mjs"), reportPath],
-      { cwd, env: baseEnv },
-    );
+    if (argv.some((argument) => !argument.startsWith("--"))) {
+      // A filtered run is for iteration only; the all-files/zero-skipped
+      // assertion applies to full runs (and CI), which never pass filters.
+      log("Filtered run: skipping the all-files assertion.");
+    } else {
+      runCommand(
+        spawn,
+        log,
+        process.execPath,
+        [
+          path.join(cwd, "scripts", "assert-integration-results.mjs"),
+          reportPath,
+        ],
+        { cwd, env: baseEnv },
+      );
+    }
   } catch (error) {
     failure = error;
     exitCode = error instanceof CommandFailureError ? error.exitCode : 1;

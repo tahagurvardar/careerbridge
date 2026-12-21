@@ -114,6 +114,9 @@ export const recruiter = {
     companyUnpublished: "Company profile unpublished.",
   },
   invitations: {
+    verifyTitle: "Verify your email to see invitations",
+    verifyDescription:
+      "Invitations are addressed to an email address, so they stay hidden until you prove the address is yours. Request a new verification link below, open it, then return here.",
     title: "Company invitations",
     description:
       "Accept or decline invitations sent specifically to your recruiter account. Accepting grants Member access, never ownership.",
@@ -240,7 +243,7 @@ export const recruiter = {
       "Invitations expire after 14 days and always grant the Member role.",
     email: "Recruiter email",
     emailHint:
-      "The email must belong to an existing CareerBridge Recruiter account.",
+      "The email must belong to an existing CareerBridge Recruiter account whose email address is verified.",
     emailPlaceholder: "recruiter@example.com",
     send: "Send invitation",
     sending: "Sending…",
@@ -296,7 +299,9 @@ export const recruiter = {
       notFound: "That team record was not found or is not available to you.",
       forbidden: "You are not authorized to make that team change.",
       accountRequired:
-        "Invitations can only be sent to an existing Recruiter account.",
+        "Invitations can only be sent to an existing Recruiter account with a verified email address.",
+      emailNotVerified:
+        "Verify your email address before responding to invitations.",
       selfInvite: "You cannot invite yourself to this company.",
       alreadyMember: "That recruiter is already a company member.",
       duplicateInvitation:
@@ -520,8 +525,6 @@ export const recruiter = {
       pipelineDescription: "Applicant pipeline for one of your jobs.",
     },
     list: {
-      limitNote:
-        "Showing the newest {count} jobs. Use the filters to narrow the list.",
       title: "Your jobs",
       description:
         "Every job across companies you own. Drafts stay private until you publish a complete job.",

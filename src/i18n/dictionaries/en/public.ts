@@ -29,7 +29,6 @@ export const publicPages = {
     recentlyPublished: "Recently published",
     noPublishedJobsShort:
       "No published jobs yet. New roles will appear here as companies publish them.",
-    viewJobAria: "View {jobTitle} at {companyName}",
     statsAria: "Platform overview",
     stats: {
       rolesValue: "3 connected roles",
@@ -121,7 +120,7 @@ export const publicPages = {
     salaryNotDisclosed: "Salary not disclosed",
     signInToSave: "Sign in to save",
     viewDetails: "View details",
-    viewJobAria: "View {jobTitle} at {companyName}",
+    viewJobAria: "View details: {jobTitle} at {companyName}",
     salaryFrom: "From {amount}",
     salaryUpTo: "Up to {amount}",
   },
@@ -211,8 +210,6 @@ export const publicPages = {
     cancel: "Cancel",
   },
   companies: {
-    limitNote:
-      "Showing the first {count} companies alphabetically. Search or filter to find others.",
     introEyebrow: "Company discovery",
     introTitle: "Learn how teams work before you apply.",
     introDescription:

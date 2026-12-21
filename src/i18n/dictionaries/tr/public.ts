@@ -26,7 +26,6 @@ export const publicPages: PublicDictionary = {
     recentlyPublished: "Son yayınlananlar",
     noPublishedJobsShort:
       "Henüz yayınlanmış ilan yok. Şirketler ilan yayınladıkça yeni roller burada görünecek.",
-    viewJobAria: "{companyName} şirketindeki {jobTitle} ilanını görüntüle",
     statsAria: "Platform genel görünümü",
     stats: {
       rolesValue: "3 bağlantılı rol",
@@ -119,7 +118,7 @@ export const publicPages: PublicDictionary = {
     salaryNotDisclosed: "Maaş belirtilmemiş",
     signInToSave: "Kaydetmek için giriş yap",
     viewDetails: "Detayları gör",
-    viewJobAria: "{companyName} şirketindeki {jobTitle} ilanını görüntüle",
+    viewJobAria: "Detayları gör: {companyName} şirketindeki {jobTitle} ilanı",
     salaryFrom: "{amount} başlangıç",
     salaryUpTo: "En fazla {amount}",
   },
@@ -173,8 +172,6 @@ export const publicPages: PublicDictionary = {
     applyNow: "Şimdi başvur",
   },
   companies: {
-    limitNote:
-      "Alfabetik olarak ilk {count} şirket gösteriliyor. Diğerlerini bulmak için arayın veya filtreleyin.",
     introEyebrow: "Şirket keşfi",
     introTitle: "Başvurmadan önce ekiplerin nasıl çalıştığını öğrenin.",
     introDescription:

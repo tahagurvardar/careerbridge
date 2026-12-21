@@ -207,6 +207,8 @@ databaseDescribe("RBAC and ownership boundaries", () => {
           name: `RBAC ${label}`,
           email: `${testPrefix}-${label}@example.test`,
           role,
+          // Invitations require a verified address.
+          emailVerified: true,
         },
         select: { id: true },
       });

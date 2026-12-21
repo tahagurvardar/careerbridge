@@ -96,23 +96,29 @@ export default async function AdminPage({
           </Button>
         </div>
 
-        <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* One valid single-item <dl> per card: <dt>/<dd> must be direct
+            children of a <dl> (or of a div inside it), not nested in a Card. */}
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {metrics.map(({ label, value, icon: Icon }) => (
-            <Card key={label}>
-              <CardContent className="flex items-center justify-between gap-4 pt-6">
-                <div>
-                  <dt className="text-muted-foreground text-sm">{label}</dt>
-                  <dd className="mt-1 text-3xl font-semibold tabular-nums">
-                    {formatInteger(locale, value)}
-                  </dd>
-                </div>
-                <span className="bg-muted text-muted-foreground flex size-11 items-center justify-center rounded-xl">
-                  <Icon aria-hidden="true" className="size-5" />
-                </span>
-              </CardContent>
-            </Card>
+            <li key={label}>
+              <Card>
+                <CardContent className="flex items-center justify-between gap-4 pt-6">
+                  <dl>
+                    <div>
+                      <dt className="text-muted-foreground text-sm">{label}</dt>
+                      <dd className="mt-1 text-3xl font-semibold tabular-nums">
+                        {formatInteger(locale, value)}
+                      </dd>
+                    </div>
+                  </dl>
+                  <span className="bg-muted text-muted-foreground flex size-11 items-center justify-center rounded-xl">
+                    <Icon aria-hidden="true" className="size-5" />
+                  </span>
+                </CardContent>
+              </Card>
+            </li>
           ))}
-        </dl>
+        </ul>
 
         <Card className="mt-8">
           <CardHeader className="flex flex-row items-start justify-between gap-4">

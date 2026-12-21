@@ -63,6 +63,76 @@ jobs:
       - name: Build production application
         run: npm run build
 
+  e2e:
+    name: Authenticated browser E2E (production build, isolated)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Everything the suite needs is synthetic and local to this job: a
+    # disposable PostgreSQL service container, a loopback HTTPS proxy with a
+    # throwaway certificate, an in-process S3-compatible stand-in, and a
+    # loopback-only mail-capture driver. No secret, real email, cloud storage
+    # or production endpoint is involved.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: careerbridge_test
+          POSTGRES_PASSWORD: careerbridge_test
+          POSTGRES_DB: careerbridge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U careerbridge_test -d careerbridge_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      E2E_EXTERNAL_DATABASE_URL: postgresql://careerbridge_test:careerbridge_test@localhost:5432/careerbridge_test?sslmode=disable
+      # Use the Chromium that `playwright install` provides rather than a
+      # locally installed Chrome.
+      E2E_BROWSER_CHANNEL: bundled
+      # Screenshots and the generated gallery go to a temp directory so a CI
+      # run never rewrites tracked files.
+      E2E_SCREENSHOT_ROOT: ${{ runner.temp }}/e2e-artifacts
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install the Playwright browser and its system libraries
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify the target is the synthetic test database
+        env:
+          DIRECT_URL: ${{ env.E2E_EXTERNAL_DATABASE_URL }}
+        run: node --import tsx scripts/synthetic-test-database.ts
+
+      # Builds, migrates the synthetic database, starts the production server
+      # behind a throwaway-certificate HTTPS proxy, runs every spec, and
+      # removes its temporary files.
+      - name: Run the browser E2E suite
+        run: npm run test:e2e
+
+      - name: Upload the report and failure artifacts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            e2e-report
+            test-results
+            ${{ runner.temp }}/e2e-artifacts
+          retention-days: 7
+          if-no-files-found: ignore
+
   integration:
     name: Isolated PostgreSQL integration tests
     runs-on: ubuntu-latest

@@ -13,7 +13,11 @@ import {
 } from "@/components/ui/card";
 import { requireRole } from "@/features/auth/server/session";
 import { InvitationResponseControls } from "@/features/company-team/components/team-action-controls";
-import { getIncomingInvitations } from "@/features/company-team/server/data";
+import {
+  getIncomingInvitations,
+  isRecruiterEmailVerified,
+} from "@/features/company-team/server/data";
+import { ResendVerificationForm } from "@/features/auth/components/resend-verification-form";
 import { formatDateTimeUtc, formatInteger } from "@/i18n/formatter";
 import { localizeInternalPath } from "@/i18n/paths";
 import { getDictionary, resolvePageLocale } from "@/i18n/server";
@@ -40,10 +44,9 @@ export default async function RecruiterInvitationsPage({
   const dictionary = await getDictionary(locale);
   const t = dictionary.recruiter.invitations;
   const session = await requireRole("RECRUITER", "/recruiter/invitations");
-  const invitations = await getIncomingInvitations(
-    getPrismaClient(),
-    session.user.id,
-  );
+  const prisma = getPrismaClient();
+  const emailVerified = await isRecruiterEmailVerified(prisma, session.user.id);
+  const invitations = await getIncomingInvitations(prisma, session.user.id);
   const pendingCount = invitations.filter(
     ({ status }) => status === "PENDING",
   ).length;
@@ -71,6 +74,22 @@ export default async function RecruiterInvitationsPage({
             </Badge>
           ) : null}
         </div>
+
+        {!emailVerified ? (
+          <Card className="mt-9">
+            <CardHeader>
+              <CardTitle>{t.verifyTitle}</CardTitle>
+              <CardDescription>{t.verifyDescription}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ResendVerificationForm
+                t={dictionary.auth.recovery.verified.resend}
+                placeholder={dictionary.auth.recovery.forgot.emailPlaceholder}
+                validation={dictionary.validation}
+              />
+            </CardContent>
+          </Card>
+        ) : null}
 
         {invitations.length ? (
           <div className="mt-9 grid gap-4">

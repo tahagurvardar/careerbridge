@@ -1028,5 +1028,6 @@ model RateLimit {
   count       Int
   lastRequest BigInt
 
+  @@index([lastRequest])
   @@map("rateLimit")
 }

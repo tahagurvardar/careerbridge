@@ -1,33 +1,32 @@
 # Diagrams
 
-Mermaid sources live next to this file (`diagrams/*.mmd`) and are embedded below so GitHub renders them. **They were not rendered or syntax-checked locally** (no renderer is installed in this repository); the ER diagram is generated from the schema, the others are hand-written.
+Mermaid sources live next to this file (`diagrams/*.mmd`) and are embedded below so GitHub renders them. Every source was validated and rendered locally with Mermaid 11.4.1 via `scripts/validate-diagrams.mjs`, and the rendered SVG and PNG copies are checked in beside each source (`diagrams/*.svg`, `diagrams/*.png`); rendering on GitHub itself has not yet been visually checked. The ER diagram is generated from the schema with `scripts/generate-er-diagram.mjs`; the others are hand-written.
 
 ## System architecture
 
 One deployable Next.js application. Pages authorize on every request, mutations re-check ownership inside transactions, secrets in account emails never touch the outbox, and CV bytes are only served through a re-authorizing route.
 
 ```mermaid
-flowchart TB
-  subgraph Client["Browser"]
-    UI["Localized UI<br/>(Server Components + small client islands)"]
+flowchart LR
+  UI["Browser<br/>localized UI<br/>(Server Components + small client islands)"]
+
+  subgraph App["Next.js 16 application (one deployable)"]
+    direction TB
+    Proxy["proxy.ts<br/>locale routing"]
+    Pages["App Router pages<br/>authorize every request"]
+    Actions["Server Actions<br/>Zod validation + role check"]
+    Routes["Route Handlers<br/>/api/auth (allow-listed)<br/>/api/documents/:id/download<br/>/api/internal/*/cron<br/>/api/health"]
   end
 
-  subgraph Edge["Next.js 16 application (single deployable)"]
-    Proxy["proxy.ts<br/>locale routing, x-cb-locale"]
-    Pages["App Router pages<br/>authorize on every request"]
-    Actions["Server Actions<br/>Zod validation, role check"]
-    Routes["Route Handlers<br/>/api/auth (allow-listed)<br/>/api/documents/:id/download<br/>/api/internal/email-dispatch/cron<br/>/api/health"]
-    Headers["Security headers + CSP"]
-  end
-
-  subgraph Domain["src/features/* (domain modules)"]
+  subgraph Domain["src/features/* domain modules"]
+    direction TB
+    Reads["Scoped reads<br/>candidate / owner / admin"]
     Rules["Pure rules<br/>lifecycle, eligibility, schemas"]
     Mut["Mutations<br/>ownership re-check, compare-and-set,<br/>Serializable where needed"]
-    Data["Scoped reads<br/>candidate / owner / admin"]
   end
 
   Auth["Better Auth<br/>DB sessions, hashed reset tokens,<br/>DB-backed rate limiter"]
-  DB[("PostgreSQL<br/>via Prisma 7 + adapter-pg")]
+  DB[("PostgreSQL<br/>Prisma 7 + adapter-pg")]
   Store[("Private object storage<br/>S3-compatible, SigV4")]
   Outbox["Email outbox<br/>idempotent claim, retry, dead letter"]
   Mail["Email provider<br/>Resend (prod) / capture (local E2E)"]
@@ -35,21 +34,21 @@ flowchart TB
   UI --> Proxy --> Pages
   UI --> Actions
   UI --> Routes
-  Pages --> Data
+  Pages --> Reads
   Actions --> Rules
   Actions --> Mut
-  Routes --> Auth
   Actions --> Auth
+  Routes --> Auth
+  Reads --> DB
   Mut --> DB
-  Data --> DB
   Auth --> DB
-  Mut --> Outbox
+  Mut -->|"same transaction"| Outbox
   Outbox --> DB
-  Routes -->|"cron dispatch"| Outbox --> Mail
-  Auth -->|"verification / reset links<br/>(never stored in outbox)"| Mail
-  Mut --> Store
+  Routes -->|"cron dispatch"| Outbox
+  Outbox --> Mail
+  Auth -.->|"verification / reset links<br/>(never stored in the outbox)"| Mail
+  Mut -->|"CV upload"| Store
   Routes -->|"re-authorized download"| Store
-  Edge --- Headers
 ```
 
 ## Database relationships

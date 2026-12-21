@@ -32,6 +32,7 @@ export const common: CommonDictionary = {
     unknown: "Naməlum",
   },
   pagination: {
+    aria: "Səhifələmə",
     previous: "Əvvəlki",
     next: "Növbəti",
     pageOf: "Səhifə {current} / {total}",

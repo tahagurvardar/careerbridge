@@ -64,6 +64,7 @@ Path B (the dev server) was not re-run in Phase 5; it is documented from the exi
 | `npm run test:integration:local`                                             | Integration tests on a disposable PostgreSQL                |
 | `npm run test:e2e`                                                           | Browser suite against the production build                  |
 | `npm run perf:measure -- <label>`                                            | Seeded performance measurement (writes `docs/audits/data/`) |
+| `npm run load:test -- <label>`                                               | Isolated load test (writes `docs/audits/data/`)             |
 | `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build` | Static checks and build                                     |
 | `npm audit`, `npm audit --omit=dev`                                          | Dependency advisories                                       |
 

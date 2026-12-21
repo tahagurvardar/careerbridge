@@ -25,11 +25,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const skipBuild = argv.includes("--skip-build");
 const perf = argv.includes("--perf");
+const load = argv.includes("--load");
 const playwrightArgs = argv.filter(
   (argument) =>
-    !["--skip-build", "--hold", "--keep-artifacts", "--perf"].includes(
-      argument,
-    ),
+    ![
+      "--skip-build",
+      "--hold",
+      "--keep-artifacts",
+      "--perf",
+      "--load",
+    ].includes(argument),
 );
 
 const BUCKET = "careerbridge-e2e-private";
@@ -100,7 +105,7 @@ async function main(): Promise<number> {
     emptyDotenv,
     "-f",
     path.join(root, "compose.yaml"),
-    ...(perf ? ["-f", path.join(root, "compose.perf.yaml")] : []),
+    ...(perf || load ? ["-f", path.join(root, "compose.perf.yaml")] : []),
   ];
   const workDir = mkdtempSync(path.join(os.tmpdir(), "careerbridge-e2e-"));
   const mailDir = path.join(workDir, "mail");
@@ -111,18 +116,27 @@ async function main(): Promise<number> {
   let exitCode = 0;
 
   try {
-    const dbPort = await findAvailableLoopbackPort();
-    const databaseUrl = `postgresql://careerbridge_test:careerbridge_test@127.0.0.1:${dbPort}/careerbridge_test?sslmode=disable`;
+    // CI provides a disposable PostgreSQL service container instead of Docker
+    // Compose. It must still be a synthetic, loopback, *_test database.
+    const externalDatabaseUrl = process.env.E2E_EXTERNAL_DATABASE_URL?.trim();
+    const dbPort = externalDatabaseUrl ? 0 : await findAvailableLoopbackPort();
+    const databaseUrl =
+      externalDatabaseUrl ??
+      `postgresql://careerbridge_test:careerbridge_test@127.0.0.1:${dbPort}/careerbridge_test?sslmode=disable`;
     assertSyntheticTestDatabaseUrl(databaseUrl);
 
-    console.log(
-      `Starting disposable PostgreSQL (${projectName}) on ${dbPort}.`,
-    );
-    composeTouched = true;
-    run("docker", [...compose, "up", "--detach", "--wait", "postgres"], {
-      ...baseEnv,
-      CAREERBRIDGE_TEST_DB_PORT: String(dbPort),
-    });
+    if (externalDatabaseUrl) {
+      console.log("Using the externally provisioned synthetic PostgreSQL.");
+    } else {
+      console.log(
+        `Starting disposable PostgreSQL (${projectName}) on ${dbPort}.`,
+      );
+      composeTouched = true;
+      run("docker", [...compose, "up", "--detach", "--wait", "postgres"], {
+        ...baseEnv,
+        CAREERBRIDGE_TEST_DB_PORT: String(dbPort),
+      });
+    }
 
     const toolEnv = {
       ...baseEnv,
@@ -304,11 +318,15 @@ async function main(): Promise<number> {
     const code = await new Promise<number>((resolve, reject) => {
       const child = spawn(
         process.execPath,
-        perf
+        perf || load
           ? [
               "--import",
               "tsx",
-              path.join(root, "scripts", "perf-measure.ts"),
+              path.join(
+                root,
+                "scripts",
+                load ? "load-test.ts" : "perf-measure.ts",
+              ),
               ...playwrightArgs,
             ]
           : [playwrightCli, "test", ...playwrightArgs],
@@ -322,6 +340,25 @@ async function main(): Promise<number> {
             E2E_MAIL_DIR: mailDir,
             E2E_CRON_SECRET: cronSecret,
             E2E_WORK_DIR: workDir,
+            // The load test bypasses the browser TLS proxy and samples the
+            // server process.
+            E2E_APP_DIRECT_URL: `http://127.0.0.1:${appPort}`,
+            E2E_APP_PID: String(server?.pid ?? ""),
+            // baseEnv deliberately drops unknown variables, so the harmless
+            // test-driver settings are forwarded explicitly (CI selects the
+            // bundled Chromium and a scratch screenshot directory this way).
+            ...(process.env.PLAYWRIGHT_BROWSERS_PATH
+              ? {
+                  PLAYWRIGHT_BROWSERS_PATH:
+                    process.env.PLAYWRIGHT_BROWSERS_PATH,
+                }
+              : {}),
+            ...(process.env.E2E_BROWSER_CHANNEL
+              ? { E2E_BROWSER_CHANNEL: process.env.E2E_BROWSER_CHANNEL }
+              : {}),
+            ...(process.env.E2E_SCREENSHOT_ROOT
+              ? { E2E_SCREENSHOT_ROOT: process.env.E2E_SCREENSHOT_ROOT }
+              : {}),
           } as unknown as NodeJS.ProcessEnv,
         },
       );

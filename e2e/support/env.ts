@@ -3,6 +3,27 @@ import path from "node:path";
 
 import { Pool } from "pg";
 
+/** Loopback host and a *_test database name only: never a real database. */
+export function assertDisposableDatabase(url: string) {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error("Refusing to use an unparseable database URL.");
+  }
+  const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(
+    parsed.hostname,
+  );
+  const database = parsed.pathname.replace(/^\//, "");
+  if (
+    !["postgres:", "postgresql:"].includes(parsed.protocol) ||
+    !loopback ||
+    !/_test$/.test(database)
+  ) {
+    throw new Error("Refusing to use a non-disposable database.");
+  }
+}
+
 export function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value)
@@ -18,12 +39,7 @@ export async function sql<T = Record<string, unknown>>(
   params: unknown[] = [],
 ): Promise<T[]> {
   const url = requireEnv("E2E_DATABASE_URL");
-  if (
-    !url.startsWith("postgresql://careerbridge_test:") ||
-    !url.includes("@127.0.0.1:")
-  ) {
-    throw new Error("Refusing to use a non-disposable database.");
-  }
+  assertDisposableDatabase(url);
   pool ??= new Pool({ connectionString: url, max: 2 });
   return (await pool.query(text, params)).rows as T[];
 }

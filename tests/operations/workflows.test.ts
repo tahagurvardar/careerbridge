@@ -16,7 +16,54 @@ function integrationJob(ci: string) {
   return ci.slice(start);
 }
 
+function e2eJob(ci: string) {
+  const start = ci.indexOf("\n  e2e:");
+  const end = ci.indexOf("\n  integration:");
+  expect(start).toBeGreaterThan(-1);
+  expect(end).toBeGreaterThan(start);
+  return ci.slice(start, end);
+}
+
 describe("deployment workflow contracts", () => {
+  it("runs the authenticated browser suite in an isolated, secret-free job", () => {
+    const ci = workflow("ci.yml");
+    const e2e = e2eJob(ci);
+
+    expect(e2e).toContain("npm run test:e2e");
+    expect(e2e).toContain("npx playwright install --with-deps chromium");
+    expect(e2e).toContain("E2E_BROWSER_CHANNEL: bundled");
+    // Disposable service container, synthetic loopback database, health check.
+    expect(e2e).toContain("image: postgres:16-alpine");
+    expect(e2e).toContain(
+      "E2E_EXTERNAL_DATABASE_URL: postgresql://careerbridge_test:careerbridge_test@localhost:5432/careerbridge_test?sslmode=disable",
+    );
+    expect(e2e).toContain(
+      '--health-cmd "pg_isready -U careerbridge_test -d careerbridge_test"',
+    );
+    // The synthetic-database guard runs before the suite migrates anything.
+    expect(e2e.indexOf("scripts/synthetic-test-database.ts")).toBeGreaterThan(
+      -1,
+    );
+    expect(e2e.indexOf("scripts/synthetic-test-database.ts")).toBeLessThan(
+      e2e.indexOf("npm run test:e2e"),
+    );
+    // No secrets, remote databases, production hosts or real mail credentials.
+    expect(e2e).not.toMatch(/secrets\./);
+    expect(e2e).not.toMatch(/neon\.tech|neondb|vercel\.app|resend/i);
+    expect(e2e).not.toMatch(/EMAIL_RESEND_API_KEY|VERCEL_TOKEN/);
+    expect(e2e).not.toContain("continue-on-error: true");
+    expect(e2e).not.toContain("|| true");
+    expect(e2e).toContain("timeout-minutes: 30");
+    // Artifacts are uploaded even when the suite fails, and never from main's tree.
+    expect(e2e).toContain("if: ${{ !cancelled() }}");
+    expect(e2e).toContain(
+      "E2E_SCREENSHOT_ROOT: ${{ runner.temp }}/e2e-artifacts",
+    );
+    // Least privilege is inherited from the workflow-level read-only default.
+    expect(e2e).not.toMatch(/permissions:/);
+    expect(ci).toContain("permissions:\n  contents: read");
+  });
+
   it("keeps CI triggers, permissions, cancellation, and audit gates explicit", () => {
     const ci = workflow("ci.yml");
     expect(ci).toContain("pull_request:");

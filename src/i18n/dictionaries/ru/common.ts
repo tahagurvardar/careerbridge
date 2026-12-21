@@ -32,6 +32,7 @@ export const common: CommonDictionary = {
     unknown: "Неизвестно",
   },
   pagination: {
+    aria: "Пагинация",
     previous: "Назад",
     next: "Вперёд",
     pageOf: "Страница {current} из {total}",

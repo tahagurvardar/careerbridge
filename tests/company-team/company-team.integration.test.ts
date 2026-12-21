@@ -116,6 +116,9 @@ databaseDescribe(
             name: `Team Test ${label}`,
             email: `${testPrefix}-${label}@example.test`.toLowerCase(),
             role,
+            // Invitations require a verified address (see
+            // tests/security/invitation-email-ownership).
+            emailVerified: true,
           },
           select: { id: true, email: true, role: true },
         });

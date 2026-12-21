@@ -8,8 +8,12 @@ import type {
 } from "@/features/jobs/schemas";
 import { PUBLIC_JOB_VISIBILITY_WHERE } from "@/features/admin/moderation";
 import { buildPublishedJobWhere } from "@/features/jobs/search";
+import { paginate, type PageResult } from "@/lib/pagination";
 
-const MAX_PUBLIC_RESULTS = 60;
+/** Rows per page on the public job search. */
+export const PUBLIC_JOB_PAGE_SIZE = 24;
+/** Rows per page on the recruiter job list. */
+export const RECRUITER_JOB_PAGE_SIZE = 25;
 
 /**
  * Every recruiter-facing query is scoped to companies the user OWNS. This is
@@ -44,23 +48,56 @@ export function getOwnedCompaniesForRecruiter(
   });
 }
 
-/** Upper bound on rows rendered by the recruiter job list. */
-export const RECRUITER_JOB_LIST_LIMIT = 100;
+function recruiterJobWhere(
+  userId: string,
+  filters: RecruiterJobFilters,
+): Prisma.JobWhereInput {
+  // Ownership is part of the predicate for the count and for every page, so
+  // no page number can reach another recruiter's jobs.
+  return {
+    ...ownerScope(userId),
+    ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.companyId ? { companyId: filters.companyId } : {}),
+    ...(filters.q
+      ? { title: { contains: filters.q, mode: "insensitive" as const } }
+      : {}),
+  };
+}
 
-export function getRecruiterJobs(
+/** First page only; navigation uses {@link getRecruiterJobsPage}. */
+export async function getRecruiterJobs(
   prisma: PrismaClient,
   userId: string,
   filters: RecruiterJobFilters,
 ) {
+  return (await getRecruiterJobsPage(prisma, userId, filters, 1)).items;
+}
+
+export function getRecruiterJobsPage(
+  prisma: PrismaClient,
+  userId: string,
+  filters: RecruiterJobFilters,
+  page: number,
+) {
+  const where = recruiterJobWhere(userId, filters);
+  return paginate({
+    page,
+    pageSize: RECRUITER_JOB_PAGE_SIZE,
+    count: () => prisma.job.count({ where }),
+    fetchPage: ({ skip, take }) => recruiterJobRows(prisma, where, skip, take),
+  });
+}
+
+function recruiterJobRows(
+  prisma: PrismaClient,
+  where: Prisma.JobWhereInput,
+  skip: number,
+  take: number,
+) {
   return prisma.job.findMany({
-    where: {
-      ...ownerScope(userId),
-      ...(filters.status ? { status: filters.status } : {}),
-      ...(filters.companyId ? { companyId: filters.companyId } : {}),
-      ...(filters.q
-        ? { title: { contains: filters.q, mode: "insensitive" as const } }
-        : {}),
-    },
+    where,
+    skip,
+    take,
     select: {
       id: true,
       title: true,
@@ -81,10 +118,15 @@ export function getRecruiterJobs(
       },
       _count: { select: { skills: true, applications: true } },
     },
+    // The id tie-break makes the order total, so rows never repeat or
+    // vanish across page boundaries.
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: RECRUITER_JOB_LIST_LIMIT,
   });
 }
+
+export type RecruiterJobsPage = PageResult<
+  Awaited<ReturnType<typeof recruiterJobRows>>[number]
+>;
 
 export async function getRecruiterJobStatusCounts(
   prisma: PrismaClient,
@@ -212,15 +254,32 @@ export type PublicJobDetail = Prisma.JobGetPayload<{
   select: typeof publicJobDetailSelect;
 }>;
 
-export function getPublishedJobs(
+/** First page only; navigation uses {@link getPublishedJobsPage}. */
+export async function getPublishedJobs(
   prisma: PrismaClient,
   search: PublicJobSearch,
 ) {
-  return prisma.job.findMany({
-    where: buildPublishedJobWhere(search),
-    select: publicJobCardSelect,
-    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-    take: MAX_PUBLIC_RESULTS,
+  return (await getPublishedJobsPage(prisma, search, 1)).items;
+}
+
+export function getPublishedJobsPage(
+  prisma: PrismaClient,
+  search: PublicJobSearch,
+  page: number,
+) {
+  const where = buildPublishedJobWhere(search);
+  return paginate({
+    page,
+    pageSize: PUBLIC_JOB_PAGE_SIZE,
+    count: () => prisma.job.count({ where }),
+    fetchPage: ({ skip, take }) =>
+      prisma.job.findMany({
+        where,
+        select: publicJobCardSelect,
+        skip,
+        take,
+        orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+      }),
   });
 }
 

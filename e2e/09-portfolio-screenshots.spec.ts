@@ -13,7 +13,12 @@ import { readState, sql } from "./support/env";
 
 test.describe.configure({ mode: "serial" });
 
-const OUT = path.join(process.cwd(), "docs", "portfolio", "screenshots");
+const OUT = path.join(
+  process.env.E2E_SCREENSHOT_ROOT ?? process.cwd(),
+  "docs",
+  "portfolio",
+  "screenshots",
+);
 const VIEWPORT = { width: 1440, height: 900 };
 
 type State = {

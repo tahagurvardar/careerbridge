@@ -4,7 +4,10 @@ import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
 import { cookies, headers } from "next/headers";
 
 import { getAuth } from "@/lib/auth";
-import { resolveAuthRuntimeConfiguration } from "@/lib/env/server";
+import {
+  resolveAuthRuntimeConfiguration,
+  resolveClientIpConfiguration,
+} from "@/lib/env/server";
 
 type AuthEndpointPath =
   | "/sign-in/email"
@@ -73,13 +76,18 @@ export async function executeAuthRequest<T>(
     origin: base.origin,
   });
 
-  for (const name of [
+  // Forward exactly the headers the limiter reads the client IP from; if the
+  // configured header were dropped here every server-action request would
+  // lose its address and share one bucket.
+  const forwarded = [
     "cookie",
     "user-agent",
     "x-forwarded-for",
     "x-real-ip",
     "x-cb-locale",
-  ]) {
+    ...resolveClientIpConfiguration().ipAddressHeaders,
+  ];
+  for (const name of new Set(forwarded)) {
     const value = incomingHeaders.get(name);
     if (value) requestHeaders.set(name, value);
   }
