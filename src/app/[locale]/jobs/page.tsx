@@ -15,7 +15,9 @@ import {
   hasActiveJobFilters,
   parsePublicJobSearch,
 } from "@/features/jobs/schemas";
-import { getPublishedJobs } from "@/features/jobs/server/data";
+import { getPublishedJobsPage } from "@/features/jobs/server/data";
+import { ListPagination } from "@/components/shared/list-pagination";
+import { parsePageParam } from "@/lib/pagination";
 import { getSavedJobSlugs } from "@/features/saved-jobs/server/data";
 import { formatCount } from "@/i18n/formatter";
 import { localizeInternalPath } from "@/i18n/paths";
@@ -48,12 +50,14 @@ export default async function JobsPage({
   const { labels } = dictionary;
   const localize = (path: string) => localizeInternalPath(path, locale);
 
-  const search = parsePublicJobSearch(await searchParams);
+  const rawSearch = await searchParams;
+  const search = parsePublicJobSearch(rawSearch);
   const prisma = getPrismaClient();
-  const [jobs, session] = await Promise.all([
-    getPublishedJobs(prisma, search),
+  const [pageData, session] = await Promise.all([
+    getPublishedJobsPage(prisma, search, parsePageParam(rawSearch.page)),
     getCurrentSession(),
   ]);
+  const jobs = pageData.items;
   const savedSlugs =
     session?.user.role === "CANDIDATE"
       ? await getSavedJobSlugs(
@@ -63,7 +67,7 @@ export default async function JobsPage({
         )
       : new Set<string>();
   const hasFilters = hasActiveJobFilters(search);
-  const resultLabel = formatCount(locale, jobs.length, t.resultCount);
+  const resultLabel = formatCount(locale, pageData.total, t.resultCount);
 
   return (
     <>
@@ -242,6 +246,21 @@ export default async function JobsPage({
             ) : null}
           </div>
         )}
+
+        <ListPagination
+          pathname="/jobs"
+          page={pageData.page}
+          pageCount={pageData.pageCount}
+          search={{
+            q: search.q,
+            location: search.location,
+            employmentType: search.employmentType,
+            workplaceType: search.workplaceType,
+            experienceLevel: search.experienceLevel,
+          }}
+          locale={locale}
+          labels={dictionary.common.pagination}
+        />
       </section>
     </>
   );

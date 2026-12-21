@@ -13,6 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { ListPagination } from "@/components/shared/list-pagination";
+import { parsePageParam } from "@/lib/pagination";
 import { requireRole } from "@/features/auth/server/session";
 import { JobStatusBadge } from "@/features/jobs/components/job-status-badge";
 import { formatJobDate } from "@/features/jobs/format";
@@ -23,7 +25,7 @@ import {
 } from "@/features/jobs/schemas";
 import {
   getOwnedCompaniesForRecruiter,
-  getRecruiterJobs,
+  getRecruiterJobsPage,
   getRecruiterJobStatusCounts,
 } from "@/features/jobs/server/data";
 import { getDictionary, resolvePageLocale } from "@/i18n/server";
@@ -60,11 +62,17 @@ export default async function RecruiterJobsPage({
   const session = await requireRole("RECRUITER", "/recruiter/jobs");
   const filters = parseRecruiterJobFilters(await searchParams);
   const prisma = getPrismaClient();
-  const [companies, counts, jobs] = await Promise.all([
+  const [companies, counts, pageData] = await Promise.all([
     getOwnedCompaniesForRecruiter(prisma, session.user.id),
     getRecruiterJobStatusCounts(prisma, session.user.id),
-    getRecruiterJobs(prisma, session.user.id, filters),
+    getRecruiterJobsPage(
+      prisma,
+      session.user.id,
+      filters,
+      parsePageParam((await searchParams).page),
+    ),
   ]);
+  const jobs = pageData.items;
   const totalJobs =
     counts.DRAFT + counts.PUBLISHED + counts.CLOSED + counts.ARCHIVED;
   const hasFilters = hasActiveRecruiterJobFilters(filters);
@@ -189,12 +197,12 @@ export default async function RecruiterJobsPage({
           <p className="text-muted-foreground text-sm" role="status">
             {hasFilters
               ? formatMessage(t.resultOf, {
-                  visible: formatInteger(locale, jobs.length),
+                  visible: formatInteger(locale, pageData.total),
                   total: formatInteger(locale, totalJobs),
                 })
               : formatCount(
                   locale,
-                  jobs.length,
+                  pageData.total,
                   dictionary.recruiter.shared.result,
                 )}
           </p>
@@ -323,6 +331,19 @@ export default async function RecruiterJobsPage({
             </CardContent>
           </Card>
         )}
+
+        <ListPagination
+          pathname="/recruiter/jobs"
+          page={pageData.page}
+          pageCount={pageData.pageCount}
+          search={{
+            q: filters.q,
+            status: filters.status,
+            companyId: filters.companyId,
+          }}
+          locale={locale}
+          labels={dictionary.common.pagination}
+        />
       </div>
     </section>
   );

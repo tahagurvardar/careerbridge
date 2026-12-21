@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: careerbridge_test
+      POSTGRES_PASSWORD: careerbridge_test
+      POSTGRES_DB: careerbridge_test
+    ports:
+      - "127.0.0.1:${CAREERBRIDGE_TEST_DB_PORT:-55432}:5432"
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U careerbridge_test -d careerbridge_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /var/lib/postgresql/data
+    restart: "no"

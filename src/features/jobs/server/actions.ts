@@ -90,7 +90,7 @@ function mutationFailure(
         fieldErrors: { name: messages.actions.duplicateSkillField },
       };
     }
-    if (error.code === "INVALID_TRANSITION") {
+    if (error.code === "INVALID_TRANSITION" || error.code === "CONFLICT") {
       return {
         success: false,
         message: messages.actions.invalidTransition,

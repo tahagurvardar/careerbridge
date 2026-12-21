@@ -219,7 +219,14 @@ export async function updateJob(
       }
     }
 
-    await transaction.job.update({ where: { id: job.id }, data });
+    // Compare-and-set on the status read above: if a concurrent lifecycle
+    // change landed first, this edit must not be written onto a job that is
+    // no longer editable.
+    const updated = await transaction.job.updateMany({
+      where: { id: job.id, status: job.status },
+      data,
+    });
+    if (updated.count !== 1) throw new JobMutationError("CONFLICT");
   });
 }
 
@@ -294,7 +301,15 @@ export async function transitionJob(
     if (action === "publish") data.publishedAt = new Date();
     if (action === "close") data.closedAt = new Date();
 
-    await transaction.job.update({ where: { id: job.id }, data });
+    // Compare-and-set: the transition was validated against `job.status`, so
+    // it may only be applied while that status still holds. Otherwise two
+    // concurrent requests could both pass the table check and the later write
+    // would undo the earlier one (publishing a job archived a moment before).
+    const updated = await transaction.job.updateMany({
+      where: { id: job.id, status: job.status },
+      data,
+    });
+    if (updated.count !== 1) throw new JobMutationError("CONFLICT");
     return { status: nextStatus };
   });
 }

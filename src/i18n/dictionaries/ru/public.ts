@@ -26,7 +26,6 @@ export const publicPages: PublicDictionary = {
     recentlyPublished: "Недавно опубликованные",
     noPublishedJobsShort:
       "Опубликованных вакансий пока нет. Новые роли появятся здесь, как только компании их опубликуют.",
-    viewJobAria: "Открыть вакансию «{jobTitle}» в компании {companyName}",
     statsAria: "Обзор платформы",
     stats: {
       rolesValue: "3 связанные роли",
@@ -121,7 +120,7 @@ export const publicPages: PublicDictionary = {
     salaryNotDisclosed: "Зарплата не указана",
     signInToSave: "Войдите, чтобы сохранить",
     viewDetails: "Подробнее",
-    viewJobAria: "Открыть вакансию «{jobTitle}» в компании {companyName}",
+    viewJobAria: "Подробнее: вакансия «{jobTitle}» в компании {companyName}",
     salaryFrom: "От {amount}",
     salaryUpTo: "До {amount}",
   },
@@ -213,9 +212,10 @@ export const publicPages: PublicDictionary = {
     companySize: "Размер компании",
     founded: "Основана",
     visitWebsite: "Перейти на сайт",
-    jobsComingTitle: "Вакансии компании скоро появятся",
-    jobsComingDescription:
-      "CareerBridge не показывает роли-заглушки. Настоящие вакансии компаний появятся вместе с доменом вакансий.",
+    jobsTitle: "Открытые вакансии",
+    jobsEmptyTitle: "Сейчас нет открытых вакансий",
+    jobsEmptyDescription:
+      "У этой компании сейчас нет опубликованных вакансий. Загляните позже.",
   },
   applyPage: {
     metaTitle: "Откликнуться на вакансию",

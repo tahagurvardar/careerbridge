@@ -2,7 +2,13 @@ import { toNextJsHandler } from "better-auth/next-js";
 
 import { getAuth } from "@/lib/auth";
 
-const publicGetPaths = new Set(["/api/auth/get-session"]);
+// verify-email is the target of the emailed verification link (GET). It is
+// rate limited and origin checked by Better Auth. Password reset, resend, and
+// sign-up are reached only through server actions, never over HTTP.
+const publicGetPaths = new Set([
+  "/api/auth/get-session",
+  "/api/auth/verify-email",
+]);
 const publicPostPaths = new Set([
   "/api/auth/get-session",
   "/api/auth/sign-in/email",

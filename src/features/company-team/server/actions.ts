@@ -45,6 +45,7 @@ function mutationFailure(
       NOT_FOUND: messages.action.notFound,
       FORBIDDEN: messages.action.forbidden,
       INVITEE_NOT_ELIGIBLE: messages.action.accountRequired,
+      EMAIL_NOT_VERIFIED: messages.action.emailNotVerified,
       SELF_INVITE: messages.action.selfInvite,
       ALREADY_MEMBER: messages.action.alreadyMember,
       DUPLICATE_INVITATION: messages.action.duplicateInvitation,

@@ -37,6 +37,8 @@ export default async function LoginPage({
     ? getSafeInternalPath(rawCallback, "") || undefined
     : undefined;
 
+  const resetDone = query.reset === "1";
+
   return (
     <section className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl items-center gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1fr_0.82fr] lg:px-8">
       <div className="max-w-xl">
@@ -63,6 +65,8 @@ export default async function LoginPage({
 
       <SignInForm
         callbackPath={callbackPath}
+        notice={resetDone ? auth.recovery.resetDoneNotice : undefined}
+        forgotPasswordLabel={auth.recovery.forgotLink}
         t={auth.login}
         validation={validation}
       />

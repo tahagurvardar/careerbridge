@@ -13,8 +13,10 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { publicCompanySearchSchema } from "@/features/recruiter-company/schemas";
-import { getPublishedCompanies } from "@/features/recruiter-company/server/data";
+import { getPublishedCompaniesPage } from "@/features/recruiter-company/server/data";
 import { formatCount } from "@/i18n/formatter";
+import { ListPagination } from "@/components/shared/list-pagination";
+import { parsePageParam } from "@/lib/pagination";
 import { localizeInternalPath } from "@/i18n/paths";
 import { getDictionary, resolvePageLocale } from "@/i18n/server";
 import { buildLocaleAlternates } from "@/i18n/seo";
@@ -47,7 +49,12 @@ export default async function CompaniesPage({
   const search = parsed.success
     ? parsed.data
     : { q: "", industry: "", headquarters: "" };
-  const companies = await getPublishedCompanies(getPrismaClient(), search);
+  const pageData = await getPublishedCompaniesPage(
+    getPrismaClient(),
+    search,
+    parsePageParam(raw.page),
+  );
+  const companies = pageData.items;
   const hasFilters = Boolean(
     search.q || search.industry || search.headquarters,
   );
@@ -132,7 +139,7 @@ export default async function CompaniesPage({
               {t.publishedCompanies}
             </h2>
             <p className="text-muted-foreground mt-1 text-sm" role="status">
-              {formatCount(locale, companies.length, t.resultCount)}
+              {formatCount(locale, pageData.total, t.resultCount)}
             </p>
           </div>
           {hasFilters ? (
@@ -213,6 +220,19 @@ export default async function CompaniesPage({
             </CardContent>
           </Card>
         )}
+
+        <ListPagination
+          pathname="/companies"
+          page={pageData.page}
+          pageCount={pageData.pageCount}
+          search={{
+            q: search.q,
+            industry: search.industry,
+            headquarters: search.headquarters,
+          }}
+          locale={locale}
+          labels={dictionary.common.pagination}
+        />
       </section>
     </>
   );

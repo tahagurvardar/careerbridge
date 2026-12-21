@@ -115,6 +115,9 @@ export const recruiter: RecruiterDictionary = {
     companyUnpublished: "Şirket profili yayından kaldırıldı.",
   },
   invitations: {
+    verifyTitle: "Davetleri görmek için e-postanızı doğrulayın",
+    verifyDescription:
+      "Davetler bir e-posta adresine gönderilir; bu yüzden adresin size ait olduğunu kanıtlayana kadar gizli kalır. Aşağıdan yeni bir doğrulama bağlantısı isteyin, açın ve buraya dönün.",
     title: "Şirket davetleri",
     description:
       "Özellikle işveren hesabınıza gönderilen davetleri kabul edin veya reddedin. Kabul etmek sahiplik değil, Üye erişimi verir.",
@@ -484,7 +487,7 @@ export const recruiter: RecruiterDictionary = {
       "Davetler 14 gün sonra sona erer ve her zaman Üye rolü verir.",
     email: "İşveren e-postası",
     emailHint:
-      "E-posta, mevcut bir CareerBridge İşveren hesabına ait olmalıdır.",
+      "E-posta, adresi doğrulanmış mevcut bir CareerBridge İşveren hesabına ait olmalıdır.",
     emailPlaceholder: "isveren@example.com",
     send: "Davet gönder",
     sending: "Gönderiliyor…",
@@ -541,7 +544,9 @@ export const recruiter: RecruiterDictionary = {
       notFound: "Bu ekip kaydı bulunamadı veya size açık değil.",
       forbidden: "Bu ekip değişikliğini yapmaya yetkili değilsiniz.",
       accountRequired:
-        "Davetler yalnızca mevcut bir İşveren hesabına gönderilebilir.",
+        "Davetler yalnızca doğrulanmış e-posta adresine sahip mevcut bir İşveren hesabına gönderilebilir.",
+      emailNotVerified:
+        "Davetlere yanıt vermeden önce e-posta adresinizi doğrulayın.",
       selfInvite: "Kendinizi bu şirkete davet edemezsiniz.",
       alreadyMember: "Bu işveren zaten şirket üyesi.",
       duplicateInvitation: "Bu işverenin şirkete zaten aktif bir daveti var.",

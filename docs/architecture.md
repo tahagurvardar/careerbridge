@@ -54,7 +54,7 @@ Phase 4A keeps the completed identity, profile, Company, Job, application, Saved
 
 New folders should be created only when they have an implementation to hold.
 
-Unit tests run without PostgreSQL through `npm test`. Database-backed auth integration tests are isolated in a separate Vitest configuration and require both `RUN_DATABASE_INTEGRATION_TESTS=true` and a dedicated `TEST_DATABASE_URL`; they never fall back to the application `DATABASE_URL` and refuse an exact match with either application database URL.
+Unit tests run without PostgreSQL through `npm test`. Database-backed integration tests are isolated in a separate Vitest configuration that requires both `RUN_DATABASE_INTEGRATION_TESTS=true` and a loopback synthetic `TEST_DATABASE_URL` whose database name ends in `_test`; its global setup fails loudly instead of silently skipping when the opt-in or database is missing. They never fall back to the application `DATABASE_URL` and refuse an exact match with either application database URL. Integration setup files also replace inherited application/auth/email/storage configuration with synthetic values and point `dotenv` at an empty fixture so a developer `.env` cannot leak into test workers. Locally, `npm run test:integration:local` provisions the same disposable PostgreSQL container described in `compose.yaml` under a unique Compose project name per run, auto-selects a free loopback port unless `CAREERBRIDGE_TEST_DB_PORT` is set, applies migrations only after the synthetic-database guard accepts the target, passes only synthetic configuration to child processes, and always tears down its own container, volume, and network on success or failure; CI uses an equivalent per-job PostgreSQL service container.
 
 ## Rendering model
 

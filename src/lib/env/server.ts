@@ -1,5 +1,7 @@
 import "server-only";
 
+import { isIP } from "node:net";
+
 import { z } from "zod";
 
 export type DeploymentEnvironment =
@@ -19,6 +21,9 @@ const serverEnvironmentSchema = z.object({
   BETTER_AUTH_SECRET: optionalString,
   BETTER_AUTH_URL: optionalString,
   BETTER_AUTH_TRUSTED_ORIGINS: optionalString,
+  AUTH_REQUIRE_EMAIL_VERIFICATION: z.enum(["true", "false"]).optional(),
+  AUTH_CLIENT_IP_HEADERS: optionalString,
+  AUTH_TRUSTED_PROXY_CIDRS: optionalString,
   DOCUMENT_STORAGE_DRIVER: optionalString,
   DOCUMENT_STORAGE_LOCAL_ROOT: optionalString,
   DOCUMENT_STORAGE_S3_ENDPOINT: optionalString,
@@ -395,6 +400,91 @@ export function resolveApplicationOrigin(
   });
   if (!origin) throw new EnvironmentValidationError(["APP_BASE_URL"]);
   return origin;
+}
+
+export type ClientIpConfiguration = {
+  /** Headers, in order, that the platform sets (replacing any client value). */
+  ipAddressHeaders: string[];
+  /** Proxy addresses/CIDRs whose forwarded hops are skipped (right to left). */
+  trustedProxies: string[];
+};
+
+const HEADER_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+function isAcceptableProxyEntry(entry: string): boolean {
+  const [address, prefix, ...rest] = entry.split("/");
+  const family = isIP(address ?? "");
+  if (rest.length > 0 || family === 0) return false;
+  if (prefix === undefined) return true;
+  if (!/^\d{1,3}$/.test(prefix)) return false;
+  const bits = Number(prefix);
+  // A range this wide would trust (almost) every client, which defeats the
+  // point of naming proxies: the forwarded chain could then be forged freely.
+  return family === 4 ? bits >= 8 && bits <= 32 : bits >= 16 && bits <= 128;
+}
+
+/**
+ * Where the auth rate limiter reads the client IP from. Defaults to
+ * `x-forwarded-for` with no trusted proxies, in which case Better Auth only
+ * accepts a header carrying exactly one address. Set
+ * AUTH_CLIENT_IP_HEADERS to a header your platform overwrites (for example one
+ * the CDN sets), and AUTH_TRUSTED_PROXY_CIDRS when proxies append to the chain.
+ * Invalid or overly broad values fail startup rather than silently weakening
+ * rate limiting.
+ */
+export function resolveClientIpConfiguration(
+  env: EnvironmentSource = process.env,
+): ClientIpConfiguration {
+  const split = (value: string | undefined) =>
+    (value ?? "")
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+
+  const headers = split(env.AUTH_CLIENT_IP_HEADERS).map((entry) =>
+    entry.toLowerCase(),
+  );
+  const trustedProxies = split(env.AUTH_TRUSTED_PROXY_CIDRS);
+  const invalid: string[] = [];
+  if (headers.some((header) => !HEADER_NAME_PATTERN.test(header))) {
+    invalid.push("AUTH_CLIENT_IP_HEADERS");
+  }
+  if (!trustedProxies.every(isAcceptableProxyEntry)) {
+    invalid.push("AUTH_TRUSTED_PROXY_CIDRS");
+  }
+  if (invalid.length > 0) throw new EnvironmentValidationError(invalid);
+
+  return {
+    ipAddressHeaders: headers.length > 0 ? headers : ["x-forwarded-for"],
+    trustedProxies,
+  };
+}
+
+/**
+ * Whether sign-in requires a verified email. Off unless explicitly enabled, so
+ * existing accounts are never locked out by a deploy. In a deployed
+ * environment it refuses to turn on unless real email delivery is configured:
+ * enforcing verification while links cannot be delivered would lock out every
+ * unverified account with no way back.
+ */
+export function resolveEmailVerificationEnforcement(
+  env: EnvironmentSource = process.env,
+): boolean {
+  if (trimmed(env.AUTH_REQUIRE_EMAIL_VERIFICATION) !== "true") return false;
+
+  const deployment = detectDeploymentEnvironment(env);
+  if (deployment === "preview" || deployment === "production") {
+    const deliverable =
+      trimmed(env.EMAIL_DELIVERY_DRIVER) === "resend" &&
+      Boolean(trimmed(env.EMAIL_RESEND_API_KEY)) &&
+      Boolean(trimmed(env.EMAIL_FROM_ADDRESS)) &&
+      !hasPlaceholder(env.EMAIL_RESEND_API_KEY) &&
+      !hasPlaceholder(env.EMAIL_FROM_ADDRESS);
+    if (!deliverable) {
+      throw new EnvironmentValidationError(["AUTH_REQUIRE_EMAIL_VERIFICATION"]);
+    }
+  }
+  return true;
 }
 
 export function resolveAuthRuntimeConfiguration(

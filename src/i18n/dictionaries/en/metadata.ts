@@ -45,4 +45,16 @@ export const metadata = {
     title: "Notification settings",
     description: "Manage transactional email delivery preferences.",
   },
+  forgotPassword: {
+    title: "Forgot password",
+    description: "Request a CareerBridge password reset link.",
+  },
+  resetPassword: {
+    title: "Reset password",
+    description: "Choose a new CareerBridge password.",
+  },
+  emailVerified: {
+    title: "Email verification",
+    description: "Result of your CareerBridge email verification.",
+  },
 };

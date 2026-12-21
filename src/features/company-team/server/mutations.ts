@@ -36,6 +36,7 @@ export type CompanyTeamMutationErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "INVITEE_NOT_ELIGIBLE"
+  | "EMAIL_NOT_VERIFIED"
   | "SELF_INVITE"
   | "ALREADY_MEMBER"
   | "DUPLICATE_INVITATION"
@@ -62,6 +63,20 @@ type Tx = Prisma.TransactionClient;
 function assertRecruiter(actor: RecruiterActor) {
   if (!isRecruiterActor(actor)) {
     throw new CompanyTeamMutationError("FORBIDDEN");
+  }
+}
+
+// An invitation is addressed by email, so only an account that has proven it
+// controls that mailbox may receive or answer one. With verification not
+// enforced at sign-in, anyone can register someone else's address; without
+// this rule that account could see and accept the real owner's invitation.
+async function assertInviteeEmailVerified(tx: Tx, userId: string) {
+  const user = await tx.user.findUnique({
+    where: { id: userId },
+    select: { emailVerified: true },
+  });
+  if (!user?.emailVerified) {
+    throw new CompanyTeamMutationError("EMAIL_NOT_VERIFIED");
   }
 }
 
@@ -273,9 +288,16 @@ export async function createCompanyInvitation(
 
       const invitee = await tx.user.findUnique({
         where: { email: input.email },
-        select: { id: true, role: true },
+        select: { id: true, role: true, emailVerified: true },
       });
-      if (!invitee || !isInvitablePlatformRole(invitee.role)) {
+      // An unverified account looks exactly like an unknown address: the
+      // owner learns nothing, and no invitation, notification or email is
+      // created for someone who has not proven the mailbox is theirs.
+      if (
+        !invitee ||
+        !invitee.emailVerified ||
+        !isInvitablePlatformRole(invitee.role)
+      ) {
         throw new CompanyTeamMutationError("INVITEE_NOT_ELIGIBLE");
       }
       if (invitee.id === actor.userId) {
@@ -395,6 +417,7 @@ export async function acceptCompanyInvitation(
       if (!invitation) {
         throw new CompanyTeamMutationError("NOT_FOUND");
       }
+      await assertInviteeEmailVerified(tx, actor.userId);
       if (invitation.status !== "PENDING") {
         throw new CompanyTeamMutationError("INVITATION_NOT_ACTIVE");
       }
@@ -489,6 +512,7 @@ export async function declineCompanyInvitation(
     if (!invitation) {
       throw new CompanyTeamMutationError("NOT_FOUND");
     }
+    await assertInviteeEmailVerified(tx, actor.userId);
     if (invitation.status !== "PENDING") {
       throw new CompanyTeamMutationError("INVITATION_NOT_ACTIVE");
     }

@@ -59,6 +59,7 @@ Set these in Vercel Production. Values are intentionally omitted:
 - Application: `APP_BASE_URL`
 - Database: `DATABASE_URL`, `DIRECT_URL`
 - Authentication: `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, optionally `BETTER_AUTH_TRUSTED_ORIGINS`
+- Client IP for rate limiting (optional, see below): `AUTH_CLIENT_IP_HEADERS`, `AUTH_TRUSTED_PROXY_CIDRS`
 - Storage: `DOCUMENT_STORAGE_DRIVER=s3`, `DOCUMENT_STORAGE_S3_ENDPOINT` when using a custom provider, `DOCUMENT_STORAGE_S3_REGION`, `DOCUMENT_STORAGE_S3_BUCKET`, `DOCUMENT_STORAGE_S3_ACCESS_KEY_ID`, `DOCUMENT_STORAGE_S3_SECRET_ACCESS_KEY`, `DOCUMENT_STORAGE_S3_FORCE_PATH_STYLE`
 - Email: `EMAIL_DELIVERY_DRIVER=resend`, `EMAIL_FROM_ADDRESS`, optional `EMAIL_FROM_NAME`, optional `EMAIL_REPLY_TO`, `EMAIL_RESEND_API_KEY`, `EMAIL_APP_BASE_URL`, optional bounded `EMAIL_BATCH_SIZE`, optional bounded `EMAIL_MAX_ATTEMPTS`
 - Dispatcher/Cron: `EMAIL_DISPATCH_SECRET`, `CRON_SECRET`
@@ -114,6 +115,8 @@ If the build succeeds but migration fails, no new application artifact is deploy
 The quality job runs install, Prisma generate/validate, unit tests, ESLint, TypeScript, formatting, and a production build. It has no production database secret.
 
 The integration job is separate. Configure the repository Actions secret `TEST_DATABASE_URL` with an isolated test database. The job fails visibly when the secret is missing, sets `DIRECT_URL` to the test connection only for schema validation/migration, requires `RUN_DATABASE_INTEGRATION_TESTS=true`, and never sets or falls back to application `DATABASE_URL`.
+
+The `e2e` job runs the full authenticated browser suite (`npm run test:e2e`, 45 tests across 11 specs including the axe accessibility scan) against a **PostgreSQL 16 service container** (`E2E_EXTERNAL_DATABASE_URL`, loopback only, database name must end in `_test`), a production build served by `next start`, a loopback TLS proxy for the HTTPS/CSP/secure-cookie checks, a fake S3 server and the capture mail driver (loopback only, refused when any `VERCEL_ENV` is set). It needs no repository secrets: the runner environment is rebuilt from an allow-list, so no production variable can reach the app, and screenshots go to the runner's temp directory. Traces, screenshots and the HTML report are uploaded as a short-lived artifact on failure. The same job shape was attempted locally on Ubuntu 24.04 in Docker; 39 of the 45 tests passed before that container ran out of memory, so the remaining 6 did not complete and a full green run is still pending on GitHub Actions once the branch is pushed (see `docs/audits/phase-6-release-readiness-report.md`).
 
 Remote GitHub Actions status is not verified until the workflows run in GitHub.
 
@@ -177,12 +180,26 @@ The plan is not known, so no active schedule is committed. After confirming curr
 
 Do not claim Cron is active until a production deployment shows successful authenticated invocations in Vercel logs and queue movement.
 
+### Maintenance cron (expired authentication state)
+
+`GET /api/internal/maintenance/cron` (same `CRON_SECRET` bearer check as the email cron) deletes rate-limit rows older than one hour, expired verification rows and expired sessions, and returns only counts. Rows are also pruned opportunistically when a rate-limit window rolls over, so this job is a backstop that keeps the table bounded under bursty traffic; an index on `rateLimit.lastRequest` keeps it cheap. A daily schedule is sufficient:
+
+```json
+{
+  "crons": [
+    { "path": "/api/internal/maintenance/cron", "schedule": "30 3 * * *" }
+  ]
+}
+```
+
+Like the email cron, it is not claimed active until a production deployment shows authenticated invocations in the logs.
+
 ## Health, logs, and security headers
 
 - Monitor `GET /api/health`. HTTP 200 means the process and bounded database probe are ready; HTTP 503 means a required readiness dependency failed or timed out. The response intentionally omits versions, table/migration names, URLs, stack traces, and provider detail.
 - Production logs use stable events and bounded aggregate metadata. Never log request bodies, cookies, sessions, authorization headers, connection strings, secrets, CV metadata/content, internal notes, meeting URLs, EmailOutbox content, recipient addresses, or provider response bodies.
 - Global headers include `X-Content-Type-Options`, strict-origin referrer policy, a restricted `Permissions-Policy`, and frame denial. HSTS is emitted only when `VERCEL_ENV=production`.
-- A strict CSP is deferred to Phase 7B. Next.js, `next-themes`, auth/forms, and localized rendering need a tested nonce-based policy; a fragile static partial CSP is not enabled.
+- A static `Content-Security-Policy` is sent on every response: same-origin only for scripts, connections, images and fonts, no framing, plugins, base-tag or cross-origin form posts. `script-src` and `style-src` still include `'unsafe-inline'` because the Next.js App Router emits inline bootstrap scripts; a per-request nonce would force every page to render dynamically and is not implemented. The browser E2E suite asserts zero CSP violations and zero console errors on public and authenticated pages. Check the preview deployment with the console open before promoting, because third-party scripts added later will be blocked.
 
 ## Smoke tests
 
@@ -222,3 +239,53 @@ See `docs/operations-runbook.md` for the operator decision tree and incident che
 ## External setup status
 
 Repository implementation is complete for this phase. Vercel authentication/linking, project/domain creation, dedicated Neon production provisioning, production S3 credentials, Resend verification/key, GitHub secrets/Environment approval, Cron activation, real email, production migration, deployment, and production smoke/manual QA remain external user configuration and are not verified.
+
+## Email verification enforcement rollout
+
+Enforcement is off by default (`AUTH_REQUIRE_EMAIL_VERIFICATION` unset). Existing accounts are never affected by a deploy. Do not enable it until real email delivery has been verified end to end.
+
+1. Configure `EMAIL_DELIVERY_DRIVER=resend`, `EMAIL_RESEND_API_KEY`, `EMAIL_FROM_ADDRESS` and `EMAIL_APP_BASE_URL`, then confirm a verification and a password-reset email reach a mailbox you own.
+2. Run the read-only preflight against the target database: `npm run ops:email-verification:preview`. It prints aggregate counts only (active, verified, unverified).
+3. Enable the flag in a Preview deployment first. The application refuses to start enforcement in any deployed environment unless the Resend driver, API key and sender are configured.
+4. Enable it in production. An unverified account that signs in with the correct password is refused with a "verify your email" message and automatically receives a fresh link; after verifying it signs in normally. Verified accounts are unaffected.
+5. Rollback: unset the flag. No data changes are needed.
+
+While enforced, registering an address that already has an account returns the same response as a new registration (no session, no error), which removes the registration enumeration signal. The resend form on `/[locale]/email-verified` re-issues links and is rate limited (5 per 15 minutes per client IP).
+
+The auth rate limiter stores counters in PostgreSQL, keyed `<client ip>|<path>`. The client IP is the single address in `x-forwarded-for` by default (Vercel overwrites it). A multi-address chain is ignored unless you configure trust explicitly: `AUTH_TRUSTED_PROXY_CIDRS` (comma-separated IPs/CIDRs of your proxies) and/or `AUTH_CLIENT_IP_HEADERS` (comma-separated header names, for example `x-real-ip`). When no IP can be resolved in production, requests share one bucket rather than bypassing the limit. None of this has been verified against the real deployment; confirm with the proxy test in the release checklist.
+
+## Release notes and rollback for the hardening release (Phases 2–4)
+
+These changes exist on local engineering branches only. **They have not been deployed and nothing here has been verified in production.**
+
+### What changes in production
+
+| Change                                                                                                       | Operational impact                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Migration `20260720090000_auth_rate_limit_storage`                                                           | Adds one table, `"rateLimit"`. Additive and backward compatible: the previous application ignores it.                                                                            |
+| Auth rate limiting moves from memory to PostgreSQL                                                           | One extra read/write per auth request. Limits are keyed by client IP and path, so the host must supply a trusted `x-forwarded-for` (Vercel does; not verified for this project). |
+| New pages `/forgot-password`, `/reset-password`, `/email-verified`; verification email on sign-up            | Requires working email delivery to be useful. Without it users still register and sign in (verification is not enforced by default).                                             |
+| `Content-Security-Policy`, `Cross-Origin-Opener-Policy`; `browsing-topics` removed from `Permissions-Policy` | Browse the preview deployment with the console open before promoting. The policy keeps `script-src 'unsafe-inline'` (Next.js inline bootstrap).                                  |
+| Recruiter job list, public job search and company directory paginated (25 / 24 / 24 per page)                | Server-side pages with total counts; replaces the earlier hard caps and "showing the first N" notes.                                                                             |
+| Company invitations require a verified email                                                                 | An unverified account can no longer see, accept or decline an invitation, and cannot be invited. Existing unverified invitees see a prompt to verify first.                      |
+| Migration `20260721120000_rate_limit_retention_index`                                                        | Adds one index on `"rateLimit"."lastRequest"`. Additive.                                                                                                                         |
+| New `GET /api/internal/maintenance/cron`                                                                     | Optional; see the maintenance cron section.                                                                                                                                      |
+| Public company page lists open jobs                                                                          | Replaces a placeholder.                                                                                                                                                          |
+| Optional `AUTH_REQUIRE_EMAIL_VERIFICATION`                                                                   | Leave unset until email delivery is verified; see the enforcement rollout above.                                                                                                 |
+
+`EMAIL_DELIVERY_DRIVER=capture` and `EMAIL_CAPTURE_DIR` are for local browser tests only. The capture driver refuses to run on a non-loopback origin or when any `VERCEL_ENV` is set, and the production environment validator still requires the Resend driver. Never set them in a deployed environment.
+
+### Release checklist
+
+1. Run the local gates: `npm test`, `npm run test:integration:local`, `npm run test:e2e`, lint, typecheck, format check, build, `npm audit`.
+2. Deploy to a **Preview** first. Confirm: `npm run smoke:production -- <preview origin>`; sign-in, registration and forgot-password in a browser with the console open (no CSP errors); a verification and a reset email reach a mailbox you own.
+3. Apply migrations only after the build succeeds (the controlled workflow already does this), then promote.
+4. After promotion: health check, smoke suite, one real sign-in.
+
+### Rollback
+
+- **Application rollback** (promote the previous deployment): safe. The added table is ignored by the old code; unused reset-token rows in `verification` are hashed and expire.
+- **No down-migration is needed or recommended.** If the table must go, drop `"rateLimit"` only after the application no longer references it.
+- If rate limiting misbehaves (for example every client shares one bucket because no client IP is forwarded), roll back the application first; do not disable the limiter in place.
+- If email delivery fails: password reset and verification emails are lost silently by design (sending is best effort and never changes the response). Fix the provider configuration; users can request a new link.
+- Verification enforcement rollback: unset `AUTH_REQUIRE_EMAIL_VERIFICATION` and redeploy.

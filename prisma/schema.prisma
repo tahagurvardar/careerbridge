@@ -1017,3 +1017,17 @@ model Verification {
   @@index([identifier])
   @@map("verification")
 }
+
+/// Better Auth database-backed rate limiter state. Shared across serverless
+/// instances (the in-memory store is per-instance only). Each row is a
+/// `<client ip>|<path>` key plus counters; rows are transient and are pruned by
+/// Better Auth once their window elapses. Never holds credentials.
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@index([lastRequest])
+  @@map("rateLimit")
+}

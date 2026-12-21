@@ -96,4 +96,18 @@ export const email: EmailDictionary = {
     saved: "E-posta ayarları kaydedildi.",
     saveFailed: "E-posta ayarlarınızı kaydedemedik. Lütfen tekrar deneyin.",
   },
+  account: {
+    verifyEmail: {
+      subject: "CareerBridge e-postanızı doğrulayın",
+      message:
+        "CareerBridge hesabınız için bu e-posta adresini doğrulayın. Bağlantı bir saat geçerlidir.",
+      cta: "E-postayı doğrula",
+    },
+    resetPassword: {
+      subject: "CareerBridge şifrenizi sıfırlayın",
+      message:
+        "Şifrenizi sıfırlama isteği aldık. Bağlantı bir kez çalışır ve 30 dakika geçerlidir. Bu isteği siz yapmadıysanız bu e-postayı yok sayın.",
+      cta: "Şifreyi sıfırla",
+    },
+  },
 };

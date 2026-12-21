@@ -1,0 +1,413 @@
+{
+  "label": "local",
+  "environment": {
+    "note": "Load generator, Next.js server and PostgreSQL share this machine; numbers describe this environment, not production capacity.",
+    "os": "win32 10.0.26300 (x64)",
+    "cpu": "AMD Ryzen 5 3500X 6-Core Processor x6",
+    "memoryGB": 16,
+    "node": "v24.22.3",
+    "app": "next start (single Node process), production build",
+    "database": "PostgreSQL (disposable container), max_connections=100, application pool = pg default (10)",
+    "dataset": "20,000 jobs, 400 companies, 40,000 applications, 5,000 candidates",
+    "tool": "autocannon (HTTP/1.1, pipelining 1, keep-alive)",
+    "durationSecondsPerRun": 15
+  },
+  "results": [
+    {
+      "scenario": "guest: job search (no filter)",
+      "connections": 10,
+      "durationSeconds": 15,
+      "requests": 822,
+      "requestsPerSecond": 55,
+      "latencyMs": {
+        "average": 185.62,
+        "p50": 165,
+        "p90": 207,
+        "p97_5": 434,
+        "p99": 460,
+        "max": 478
+      },
+      "throughputMBps": 22.55,
+      "status": {
+        "2xx": 822,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 101,
+        "peakRssMB": 638
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 4
+      }
+    },
+    {
+      "scenario": "guest: job search (no filter)",
+      "connections": 50,
+      "durationSeconds": 15,
+      "requests": 836,
+      "requestsPerSecond": 56,
+      "latencyMs": {
+        "average": 891.82,
+        "p50": 897,
+        "p90": 1071,
+        "p97_5": 1169,
+        "p99": 1237,
+        "max": 1295
+      },
+      "throughputMBps": 22.94,
+      "status": {
+        "2xx": 836,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 113,
+        "peakRssMB": 772
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 1
+      }
+    },
+    {
+      "scenario": "guest: job search (text filter)",
+      "connections": 10,
+      "durationSeconds": 15,
+      "requests": 827,
+      "requestsPerSecond": 55,
+      "latencyMs": {
+        "average": 184.86,
+        "p50": 164,
+        "p90": 213,
+        "p97_5": 413,
+        "p99": 444,
+        "max": 491
+      },
+      "throughputMBps": 22.83,
+      "status": {
+        "2xx": 827,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 100,
+        "peakRssMB": 769
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 1
+      }
+    },
+    {
+      "scenario": "guest: job search (text filter)",
+      "connections": 50,
+      "durationSeconds": 15,
+      "requests": 790,
+      "requestsPerSecond": 53,
+      "latencyMs": {
+        "average": 940.48,
+        "p50": 939,
+        "p90": 1150,
+        "p97_5": 1286,
+        "p99": 1301,
+        "max": 1381
+      },
+      "throughputMBps": 21.8,
+      "status": {
+        "2xx": 790,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 110,
+        "peakRssMB": 775
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 1
+      }
+    },
+    {
+      "scenario": "guest: job detail",
+      "connections": 10,
+      "durationSeconds": 15,
+      "requests": 1652,
+      "requestsPerSecond": 110,
+      "latencyMs": {
+        "average": 92.07,
+        "p50": 81,
+        "p90": 89,
+        "p97_5": 323,
+        "p99": 351,
+        "max": 371
+      },
+      "throughputMBps": 8.35,
+      "status": {
+        "2xx": 1652,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 97,
+        "peakRssMB": 785
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 1
+      }
+    },
+    {
+      "scenario": "guest: job detail",
+      "connections": 50,
+      "durationSeconds": 15,
+      "requests": 1778,
+      "requestsPerSecond": 119,
+      "latencyMs": {
+        "average": 426.33,
+        "p50": 406,
+        "p90": 547,
+        "p97_5": 678,
+        "p99": 715,
+        "max": 746
+      },
+      "throughputMBps": 8.99,
+      "status": {
+        "2xx": 1778,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 108,
+        "peakRssMB": 782
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 1
+      }
+    },
+    {
+      "scenario": "guest: company directory",
+      "connections": 10,
+      "durationSeconds": 15,
+      "requests": 1215,
+      "requestsPerSecond": 81,
+      "latencyMs": {
+        "average": 125.03,
+        "p50": 110,
+        "p90": 123,
+        "p97_5": 364,
+        "p99": 384,
+        "max": 402
+      },
+      "throughputMBps": 19.52,
+      "status": {
+        "2xx": 1215,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 102,
+        "peakRssMB": 769
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 1
+      }
+    },
+    {
+      "scenario": "guest: company directory",
+      "connections": 50,
+      "durationSeconds": 15,
+      "requests": 1247,
+      "requestsPerSecond": 83,
+      "latencyMs": {
+        "average": 604.79,
+        "p50": 596,
+        "p90": 778,
+        "p97_5": 883,
+        "p99": 897,
+        "max": 922
+      },
+      "throughputMBps": 20.03,
+      "status": {
+        "2xx": 1247,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 114,
+        "peakRssMB": 770
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 1
+      }
+    },
+    {
+      "scenario": "candidate: dashboard",
+      "connections": 10,
+      "durationSeconds": 15,
+      "requests": 1049,
+      "requestsPerSecond": 70,
+      "latencyMs": {
+        "average": 145.32,
+        "p50": 131,
+        "p90": 148,
+        "p97_5": 385,
+        "p99": 411,
+        "max": 446
+      },
+      "throughputMBps": 9.85,
+      "status": {
+        "2xx": 1049,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 99,
+        "peakRssMB": 786
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 1
+      }
+    },
+    {
+      "scenario": "candidate: dashboard",
+      "connections": 50,
+      "durationSeconds": 15,
+      "requests": 1087,
+      "requestsPerSecond": 72,
+      "latencyMs": {
+        "average": 697.42,
+        "p50": 665,
+        "p90": 904,
+        "p97_5": 1059,
+        "p99": 1120,
+        "max": 1226
+      },
+      "throughputMBps": 10.2,
+      "status": {
+        "2xx": 1087,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 101,
+        "peakRssMB": 784
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 1
+      }
+    },
+    {
+      "scenario": "recruiter: job list (paginated)",
+      "connections": 10,
+      "durationSeconds": 15,
+      "requests": 485,
+      "requestsPerSecond": 32,
+      "latencyMs": {
+        "average": 326.75,
+        "p50": 235,
+        "p90": 560,
+        "p97_5": 1028,
+        "p99": 1275,
+        "max": 1431
+      },
+      "throughputMBps": 11.8,
+      "status": {
+        "2xx": 485,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 66,
+        "peakRssMB": 783
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 1
+      }
+    },
+    {
+      "scenario": "recruiter: job list (paginated)",
+      "connections": 50,
+      "durationSeconds": 15,
+      "requests": 463,
+      "requestsPerSecond": 31,
+      "latencyMs": {
+        "average": 1597.85,
+        "p50": 1549,
+        "p90": 2087,
+        "p97_5": 2255,
+        "p99": 2336,
+        "max": 2338
+      },
+      "throughputMBps": 11.26,
+      "status": {
+        "2xx": 463,
+        "3xx": 0,
+        "4xx": 0,
+        "5xx": 0,
+        "errors": 0,
+        "timeouts": 0
+      },
+      "errorRatePercent": 0,
+      "server": {
+        "cpuPercentOfOneCore": 74,
+        "peakRssMB": 799
+      },
+      "database": {
+        "peakConnections": 11,
+        "peakActive": 8
+      }
+    }
+  ]
+}

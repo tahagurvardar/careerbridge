@@ -165,6 +165,8 @@ async function createUser(
       email: `${prefix}-${label}@example.test`,
       role,
       preferredLocale,
+      // Company invitations require a verified address.
+      emailVerified: true,
     },
     select: { id: true },
   });

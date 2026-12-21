@@ -43,7 +43,7 @@ export const auth: AuthDictionary = {
     recruiterPoint3: "Namizəd baxışı",
     stepCreate: "2. Hesabınızı yaradın",
     stepCreateDescription:
-      "Əlçatan bir e-poçt istifadə edin. E-poçt doğrulaması sonrakı mərhələdə əlavə olunacaq; burada belə bir iddia yoxdur.",
+      "Əlçatan bir e-poçt istifadə edin. Təsdiqləmək üçün keçid göndərəcəyik.",
     reviewTitle: "Zəhmət olmasa qeydiyyatınızı nəzərdən keçirin",
     openingDashboard: "Paneliniz açılır…",
     fullNameLabel: "Ad soyad",
@@ -78,5 +78,69 @@ export const auth: AuthDictionary = {
       "Hesabınızı yarada bilmədik. Zəhmət olmasa bir azdan yenidən cəhd edin.",
     signInFailed:
       "Sizi daxil edə bilmədik. Zəhmət olmasa bir azdan yenidən cəhd edin.",
+  },
+  recovery: {
+    forgotLink: "Şifrənizi unutmusunuz?",
+    resetDoneNotice: "Şifrəniz dəyişdirildi. Yeni şifrənizlə daxil olun.",
+    forgot: {
+      badge: "Hesabın bərpası",
+      title: "Şifrənizi sıfırlayın.",
+      description:
+        "Hesabınızın e-poçtunu daxil edin. Hesab varsa, qısa müddət etibarlı olan birdəfəlik keçid göndəririk.",
+      cardTitle: "Şifrəni unutdum",
+      cardDescription:
+        "Hesab mövcuddursa sıfırlama göstərişlərini e-poçtla göndəririk.",
+      emailLabel: "E-poçt ünvanı",
+      emailPlaceholder: "siz@numune.az",
+      submit: "Sıfırlama keçidi göndər",
+      submitting: "Göndərilir…",
+      backToSignIn: "Girişə qayıt",
+      sentMessage:
+        "Bu e-poçt üçün hesab varsa, sıfırlama keçidi göndərildi. Keçid 30 dəqiqə etibarlıdır və yalnız bir dəfə işləyir.",
+      fallbackError:
+        "Sorğunu emal edə bilmədik. Zəhmət olmasa bir azdan yenidən cəhd edin.",
+    },
+    reset: {
+      badge: "Hesabın bərpası",
+      title: "Yeni şifrə seçin.",
+      description:
+        "Uzun və unikal şifrə istifadə edin. Sıfırlama bütün cihazlardakı sessiyalarınızı bağlayır.",
+      cardTitle: "Yeni şifrə",
+      cardDescription: "Yeni şifrənizi daxil edin və təsdiqləyin.",
+      passwordLabel: "Yeni şifrə",
+      confirmPasswordLabel: "Yeni şifrəni təsdiqləyin",
+      submit: "Şifrəni dəyiş",
+      submitting: "Dəyişdirilir…",
+      invalidTitle: "Bu sıfırlama keçidi etibarlı deyil.",
+      invalidMessage:
+        "Keçid yanlış, vaxtı keçmiş və ya artıq istifadə olunub. Yenisini sorğulayın.",
+      requestNew: "Yeni keçid sorğula",
+      fallbackError: "Şifrəni dəyişə bilmədik. Keçidin vaxtı bitmiş ola bilər.",
+    },
+    verified: {
+      resend: {
+        emailLabel: "E-poçt ünvanı",
+        submit: "Yeni keçid göndər",
+        submitting: "Göndərilir…",
+        sent: "Ünvan doğrulanmamış hesaba aiddirsə, yeni doğrulama keçidi göndərildi.",
+        fallbackError:
+          "Keçidi göndərə bilmədik. Zəhmət olmasa bir azdan yenidən cəhd edin.",
+      },
+      badge: "E-poçt doğrulaması",
+      successTitle: "E-poçt doğrulandı.",
+      successMessage: "Təşəkkürlər. E-poçt ünvanınız artıq doğrulanıb.",
+      failureTitle: "Doğrulama keçidi etibarlı deyil.",
+      failureMessage:
+        "Doğrulama keçidi yanlış və ya vaxtı keçmişdir. Yenisini almaq üçün daxil olun.",
+      signIn: "Girişə keç",
+    },
+    serverMessages: {
+      checkInbox:
+        "Ünvanınızı təsdiqləmək üçün e-poçtunuzu yoxlayın, sonra daxil olun.",
+      verificationRequired:
+        "Əvvəlcə e-poçtunuzu doğrulayın. Keçid yoxdursa, yenisini göndərdik.",
+      tooManyAttempts:
+        "Həddindən çox cəhd. Zəhmət olmasa gözləyib yenidən cəhd edin.",
+    },
   },
 };

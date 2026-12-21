@@ -34,6 +34,7 @@ export const common = {
     unknown: "Unknown",
   },
   pagination: {
+    aria: "Pagination",
     previous: "Previous",
     next: "Next",
     pageOf: "Page {current} of {total}",

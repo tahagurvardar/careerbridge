@@ -97,4 +97,18 @@ export const email: EmailDictionary = {
     saveFailed:
       "E-poçt ayarlarınızı yadda saxlaya bilmədik. Zəhmət olmasa yenidən cəhd edin.",
   },
+  account: {
+    verifyEmail: {
+      subject: "CareerBridge e-poçtunuzu doğrulayın",
+      message:
+        "CareerBridge hesabınız üçün bu e-poçt ünvanını təsdiqləyin. Keçid bir saat etibarlıdır.",
+      cta: "E-poçtu doğrula",
+    },
+    resetPassword: {
+      subject: "CareerBridge şifrənizi sıfırlayın",
+      message:
+        "Şifrənizin sıfırlanması üçün sorğu aldıq. Keçid bir dəfə işləyir və 30 dəqiqə etibarlıdır. Bu sorğunu siz etməmisinizsə, bu məktubu nəzərə almayın.",
+      cta: "Şifrəni sıfırla",
+    },
+  },
 };

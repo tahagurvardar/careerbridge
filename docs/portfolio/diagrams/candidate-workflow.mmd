@@ -1,0 +1,15 @@
+flowchart LR
+  A["Register as Candidate<br/>(role allow-list)"] --> B["Verification email<br/>(not enforced by default)"]
+  B --> C["Sign in<br/>rate limited, DB session"]
+  C --> D["Build profile<br/>headline, location, skills,<br/>education, experience"]
+  D --> E["Upload CV (PDF)<br/>private storage"]
+  C --> F["Search jobs<br/>keyword, location, type, workplace"]
+  F --> G["Save job"]
+  F --> H["Apply<br/>profile complete?"]
+  D --> H
+  H -->|"one per job<br/>unique + atomic"| I["Application SUBMITTED<br/>CV snapshot attached"]
+  I --> J["Track status<br/>history + notifications + email"]
+  J --> K{"Interview scheduled?"}
+  K -->|yes| L["Accept / decline<br/>reschedule asks again"]
+  J --> M["Withdraw (final)"]
+  C -.-> R["Forgot password<br/>single-use link, sessions revoked"]

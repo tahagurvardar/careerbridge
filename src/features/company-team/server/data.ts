@@ -189,6 +189,10 @@ export async function getIncomingInvitations(
   prisma: PrismaClient,
   inviteeUserId: string,
 ): Promise<IncomingInvitationItem[]> {
+  // Invitations are addressed by email: an account that has not verified its
+  // address must not see which companies invited that address.
+  if (!(await isRecruiterEmailVerified(prisma, inviteeUserId))) return [];
+
   const now = new Date();
   await expireCompanyInvitations(prisma, { inviteeUserId }, now);
 
@@ -231,8 +235,25 @@ export function getPendingIncomingInvitationCount(
   now: Date = new Date(),
 ): Promise<number> {
   return prisma.companyInvitation.count({
-    where: { inviteeUserId, status: "PENDING", expiresAt: { gt: now } },
+    where: {
+      inviteeUserId,
+      status: "PENDING",
+      expiresAt: { gt: now },
+      invitee: { emailVerified: true },
+    },
   });
+}
+
+/** Whether the account has proven it controls its email address. */
+export async function isRecruiterEmailVerified(
+  prisma: PrismaClient,
+  userId: string,
+): Promise<boolean> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { emailVerified: true },
+  });
+  return user?.emailVerified === true;
 }
 
 export interface OwnerTeamSummary {

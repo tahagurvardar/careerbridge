@@ -10,8 +10,11 @@ moderation, and four-locale delivery in one server-first Next.js application.
 - [Final release-readiness & portfolio audit](docs/final-release-readiness-audit.md)
 - [Product specification](docs/product-spec.md)
 - [Architecture](docs/architecture.md)
+- [Portfolio pack: case study, diagrams, feature inventory, evidence](docs/portfolio/README.md)
 
-> **Release status:** The production deployment and public smoke suite are live.
+> **Hardening status (Phases 2-6, local only):** account recovery, email verification, shared rate limiting, a CSP, concurrency fixes, server-side pagination, a 45-test browser suite (including an axe accessibility scan), a 558-test unit suite, a 245-test integration suite and an isolated load test were built and verified in isolated local environments. **None of it is deployed, and remote CI has not run it.** Real email delivery, real object storage, the production proxy's client-IP header and the CSP on a deployed host remain unverified launch gates, and Terms/Privacy pages are still absent.
+
+> **Release status (production deployment, earlier audit):** The production deployment and public smoke suite are live.
 > Candidate registration, login, dashboard access, and signed-out Candidate route
 > protection have been manually verified. Recruiter Company/Job creation, the
 > Application/Interview journey, Admin production flows, real-recipient email
@@ -21,31 +24,13 @@ moderation, and four-locale delivery in one server-first Next.js application.
 
 ## Screenshots
 
-**Sanitized local portfolio states, not production verification.** These images
-show the actual production-build interface using a disposable local PostgreSQL
-database. All profiles, companies, jobs, applications and counts are synthetic.
-Recruiter and Admin production journeys remain **UNVERIFIED** as stated above.
-No real email, CV, meeting, private account or production data is captured.
+Real pages from the production build running in an isolated local environment (disposable PostgreSQL, synthetic users, no real email). They show local rendering of synthetic journeys, not production usage. Captured by `e2e/09-portfolio-screenshots.spec.ts`; the full gallery with captions is in [docs/portfolio/screenshots](docs/portfolio/screenshots/README.md).
 
-![CareerBridge English landing with synthetic local jobs](docs/assets/screenshots/landing-en-light.png)
-
-| Job discovery — local fixture                                                                  | Candidate dashboard — local fixture                                                              |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| ![Synthetic local job discovery](docs/assets/screenshots/job-discovery-en-light.png)           | ![Synthetic local Candidate dashboard](docs/assets/screenshots/candidate-dashboard-en-light.png) |
-| Recruiter Company/Job workspace — local fixture                                                | Admin Company moderation — local fixture                                                         |
-| ![Synthetic local Recruiter workspace](docs/assets/screenshots/recruiter-company-en-light.png) | ![Synthetic local Admin moderation](docs/assets/screenshots/admin-moderation-en-light.png)       |
-
-<details>
-<summary>Responsive job discovery — 390×844 local fixture</summary>
-
-<img src="docs/assets/screenshots/job-discovery-en-light-mobile.png" alt="Responsive synthetic local job discovery" width="260" />
-
-</details>
-
-Desktop captures use 1440×900 and the English/light theme. They document the
-interface and local fixture rendering; they do not change the verification
-legend or imply real users, hiring activity, or production acceptance.
-[Capture provenance and reproduction](docs/screenshots/README.md).
+| Candidate dashboard                                                                      | Job search                                                           |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| ![Candidate dashboard](docs/portfolio/screenshots/10-candidate-dashboard.png)            | ![Job search](docs/portfolio/screenshots/02-job-search.png)          |
+| **Recruiter application review**                                                         | **Admin moderation overview**                                        |
+| ![Recruiter application review](docs/portfolio/screenshots/23-recruiter-application.png) | ![Admin overview](docs/portfolio/screenshots/30-admin-dashboard.png) |
 
 ## Highlights
 
@@ -56,6 +41,10 @@ legend or imply real users, hiring activity, or production acceptance.
 - Recruiter profiles, multi-Company membership, Jobs, applicant pipelines,
   private notes, Interviews, team invitations, and analytics
 - Admin moderation with immutable audit history
+- Email verification (opt-in enforcement), single-use password reset, and
+  database-backed rate limiting
+- A real-browser E2E suite over the production build with isolated, synthetic
+  infrastructure
 - Transactional email outbox with idempotent claiming, retries, and dead letters
 - Four-locale routes, validation, metadata, and event-time delivery
 - Controlled Vercel deployment, isolated PostgreSQL integration tests, production
@@ -161,7 +150,7 @@ careerbridge/
 
 ### Prerequisites
 
-- Node.js 20.9+; Node 22.23.1 is pinned in `.nvmrc`
+- Node.js 20.19+, 22.12+, or 24+ (Prisma 7.10 compatibility range); Node 22.23.1 is pinned in `.nvmrc`
 - npm
 - A dedicated development PostgreSQL database, isolated from production and tests
 
@@ -217,17 +206,41 @@ It is development-only and refuses known production environments.
 | Command                                      | Purpose                                        | Production data                   |
 | -------------------------------------------- | ---------------------------------------------- | --------------------------------- |
 | `npm test`                                   | Database-free unit tests                       | Never                             |
+| `npm run test:integration:local`             | Disposable Docker PostgreSQL integration suite | Never                             |
 | `npm run test:integration`                   | Explicit isolated PostgreSQL integration tests | Never                             |
+| `npm run test:e2e`                           | Chrome E2E over the production build, isolated | Never                             |
+| `npm run perf:measure -- <label>`            | Seeded per-page statement and latency report   | Never                             |
+| `npm run load:test -- <label>`               | Isolated autocannon load test (latency, rps)   | Never                             |
 | `npm run lint`                               | ESLint                                         | Never                             |
 | `npm run typecheck`                          | Next.js type generation and TypeScript         | Never                             |
 | `npm run format:check`                       | Prettier check                                 | Never                             |
 | `npm run build`                              | Production build                               | Build-safe through lazy providers |
 | `npm run smoke:production -- <https-origin>` | Read-only public checks                        | Read-only                         |
 
-CI runs Prisma generation/validation, unit tests, lint, typecheck, formatting, and
-build. Its serialized integration job requires `TEST_DATABASE_URL`, migrates only
-that isolated database, and then runs integration tests. There is no authenticated
-browser E2E suite or coverage threshold.
+`npm run test:integration:local` starts the loopback-only PostgreSQL service from
+`compose.yaml` on a temporary filesystem, applies migrations to the synthetic
+`careerbridge_test` database, runs every integration file, verifies that none were
+skipped, and removes the container. Each run uses a unique Compose project name,
+auto-selects a free loopback port unless `CAREERBRIDGE_TEST_DB_PORT` is set, and
+passes only synthetic test configuration to child processes instead of inheriting
+application, auth, email, storage, or deployment variables. Failed runs still remove
+only their own container, volume, and network. `npm run test:integration` is the lower-level
+command: it requires `RUN_DATABASE_INTEGRATION_TESTS=true` and a loopback
+`TEST_DATABASE_URL` whose database name ends in `_test`, and it fails loudly
+instead of silently skipping when either is absent. Migration helpers refuse any
+non-loopback host or non-`_test` database name.
+
+CI runs Prisma generation/validation, unit tests, dependency audit, lint, typecheck,
+formatting, and build. Its integration job provisions a temporary PostgreSQL service
+container with a health check, verifies the migration target is synthetic before
+applying migrations, runs the integration suite, and asserts that all integration
+files executed with zero skipped tests. An `e2e` job was added to the workflow for the
+authenticated browser suite (45 tests across 11 specs, bundled Chromium, disposable
+PostgreSQL service container, temp screenshot directory, no secrets); it has not yet
+run on GitHub because the branch is unpushed. There is no coverage threshold.
+Latest local totals: 558 unit, 245 integration, 45 browser tests, all passing; see
+[test and security evidence](docs/portfolio/evidence.md) and the
+[Phase 6 release-readiness report](docs/audits/phase-6-release-readiness-report.md).
 
 ## Production deployment
 
@@ -257,25 +270,33 @@ layouts, light/dark themes, localized document language, canonical alternates,
 robots/sitemap generation, server authorization, secure production cookies,
 conservative headers, rate limits, redacted logs, and private document delivery.
 
-Still required: authenticated browser E2E, automated accessibility checks, full
-desktop/mobile/keyboard/screen-reader/four-locale QA, Core Web Vitals baselines, a
-tested Content Security Policy, and complete protected multi-role verification.
+Implemented since: a Content Security Policy (no violations observed in Chrome across
+every public and role page), authenticated browser E2E for all three roles, an
+automated axe-core accessibility scan (58 page/theme views, 0 violations, recorded in
+`docs/audits/data/phase-6-accessibility.json`), server-side pagination on job search,
+the company directory and recruiter jobs, and an isolated autocannon load test.
+Still required: manual keyboard/screen-reader/four-locale QA, Core Web Vitals
+baselines, a CSP check on the deployed host, and production verification of the
+multi-role flows.
 
 ## Limitations and roadmap
 
-- Email ownership verification, password reset, and account recovery are absent.
-- Recruiter Company/Job and Application/Interview production journeys are
-  **UNVERIFIED**.
+- Email verification and password reset exist and are tested locally, but real
+  delivery is **UNVERIFIED**, and verification is not enforced by default.
+- Recruiter Company/Job and Application/Interview journeys are verified in a local
+  browser suite only; the production journeys are **UNVERIFIED**.
 - Admin, private CV, Notification, Analytics, and full localization production QA
   remain **UNVERIFIED**.
 - Arbitrary-recipient email delivery and recurring Cron ownership are **UNVERIFIED**.
-- There is no EmailOutbox operational UI, authenticated browser E2E, or Job reopen.
-- The public Company page currently shows a phase-era "jobs coming next"
-  placeholder card instead of that company's published Jobs; discovery works via
-  `/jobs`.
+- There is no EmailOutbox operational UI, Job reopen, or password/email change for
+  signed-in users. Job search, the company directory and recruiter job lists are
+  server-paginated; other lists retain bounded caps or existing pagination.
 - Registration requires accepting Terms and Privacy, but public `/terms` and
   `/privacy` routes and policy documents are not yet published.
-- CSP, performance baselines, alert ownership, and restore/rotation drills remain.
+- Alert ownership and restore/rotation drills remain; performance was measured on one
+  machine with a 20,000-job synthetic dataset, and the load test ran on the same
+  machine as app and database (numbers describe that environment, not production
+  capacity).
 - Job recommendations and AI assistance are deferred; AI makes no hiring decisions.
 
 See the [final release-readiness & portfolio audit](docs/final-release-readiness-audit.md)
@@ -291,7 +312,11 @@ Application, Interview, Admin, email, or Cron workflows production-verified.
 
 ## Documentation
 
-- [Final release-readiness & portfolio audit](docs/final-release-readiness-audit.md)
+- [Portfolio pack](docs/portfolio/README.md): case study, diagrams, feature inventory, evidence
+- [Local installation and review guide](docs/local-development.md)
+- [Deployment, release notes and rollback](docs/deployment.md)
+- [Engineering progress and phase reports](docs/audits/engineering-progress.md)
+- [Final release-readiness & portfolio audit](docs/final-release-readiness-audit.md) (earlier audit)
 - [Product specification](docs/product-spec.md)
 - [Architecture](docs/architecture.md)
 
