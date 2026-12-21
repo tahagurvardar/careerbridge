@@ -93,7 +93,6 @@ jobs:
       E2E_BROWSER_CHANNEL: bundled
       # Screenshots and the generated gallery go to a temp directory so a CI
       # run never rewrites tracked files.
-      E2E_SCREENSHOT_ROOT: ${{ runner.temp }}/e2e-artifacts
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -119,6 +118,8 @@ jobs:
       # behind a throwaway-certificate HTTPS proxy, runs every spec, and
       # removes its temporary files.
       - name: Run the browser E2E suite
+        env:
+          E2E_SCREENSHOT_ROOT: ${{ runner.temp }}/e2e-artifacts
         run: npm run test:e2e
 
       - name: Upload the report and failure artifacts
